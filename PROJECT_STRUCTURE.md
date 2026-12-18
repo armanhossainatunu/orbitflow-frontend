@@ -165,3 +165,48 @@ docker compose exec frontend pnpm lint:fix
 # Build the lightweight production image (runner stage)
 docker build --target runner -t orbitflow-frontend:prod .
 ```
+
+---
+
+## 7. Server-First Architecture, Rendering & SEO Standards
+
+### 7.1 Server Components by Default (RSC-First Rule)
+- **Every `page.tsx` and `layout.tsx` MUST be a Server Component** — never put `"use client"` at the top of page or layout files.
+- **Push `"use client"` to the smallest interactive leaf components** (e.g. `*.client.tsx` for TanStack Form forms, drag-and-drop Kanban boards, modals/drawers, charts, Socket.IO listeners, and theme toggles).
+- **Pass server-fetched data as props** into Client Components instead of fetching unnecessarily on mount.
+
+### 7.2 Rendering Strategy (SSG / ISR / SSR / CSR)
+- **Public & Marketing Pages (`/`, `/pricing`)**: Use Static Generation (**SSG**) or Incremental Static Regeneration (**ISR** via `revalidate`) for maximum speed and SEO.
+- **Authenticated Pages (`/dashboard`, `/my-work`, `/portal`, `/admin`, `/workspaces`, `/projects`, `/deliverables`, `/notifications`, `/settings`)**: Use Dynamic **SSR** with server-side auth checks and clean loading/error boundaries (`loading.tsx`, `error.tsx`), paired with **TanStack Query** (`queryKeys` in `src/lib/query/query-keys.ts`) for client caching, mutations, and real-time updates.
+- **Interactive-Heavy Tools (Kanban DnD, Gantt Timeline, Rich Text Editors)**: Lazy-load with `next/dynamic` so initial page JS stays minimal.
+
+### 7.3 SEO & Accessibility Standards
+- Every public `page.tsx` must export `metadata` or `generateMetadata()`.
+- Use semantic HTML (`<main>`, `<nav>`, `<header>`, `<section>`, single `<h1>` per page).
+- Always use `next/image` for images and `next/font/google` for fonts (wired to Stitch design tokens in `src/app/layout.tsx`).
+- Keep private/tenant routes (`/dashboard`, `/my-work`, `/portal`, `/admin`, `/workspaces`, `/projects`, `/deliverables`, `/notifications`, `/settings`, `/payment`, `/api`) out of `src/app/sitemap.ts` and disallowed in `src/app/robots.ts`.
+
+### 7.4 Branch & PR Reminder
+- Always work on feature branches (`feature/<module>-<task>` or `feat/<module>-<short-description>`), keep `main` clean, and verify `pnpm lint` and `pnpm build` pass before opening a PR.
+
+---
+
+## 8. Shared UI Component Inventory (`src/components/ui/`)
+
+Always import shared UI primitives from `@/components/ui` instead of creating duplicate wrappers inside feature folders:
+
+- `AppButton` (`app-button.tsx`): `primary`, `secondary`, `ghost`, and `destructive` variants aligned to Stitch.
+- `AppCard` (`app-card.tsx`): Flat-elevated card with `1px` border (`highlighted` option for `2px` primary border).
+- `StatusBadge` (`status-badge.tsx`): Semantic pills for `INTERNAL`, `CLIENT`, `CLIENT_VISIBLE`, `ACTIVE`, `ARCHIVED`, `IN_REVIEW`, `APPROVED`, `CHANGES_REQUESTED`, `OVERDUE`, `LOW`, `MEDIUM`, `HIGH`, and `URGENT`.
+- `KpiCard` (`kpi-card.tsx`): Tabular-number metric card with label, optional trend badge, and optional icon.
+- `PageHeader` (`page-header.tsx`): Title, muted subtitle, optional breadcrumb, and right-aligned action slot.
+- `EmptyState` (`empty-state.tsx`): Centered empty state with icon, heading, description, and optional CTA.
+- `SectionContainer` (`section-container.tsx`): Centered `max-width` container for public and shell sections.
+- `LoadingSkeleton` (`loading-skeleton.tsx`): Reusable `card`, `table`, and `page` Ant Design skeletons.
+- `ConfirmModal` (`confirm-modal.tsx`): Reusable confirmation dialog with destructive state support.
+- `AvatarStack` (`avatar-stack.tsx`): Compact overlapping member avatars with tooltips.
+- `ThemeToggle` (`theme-toggle.tsx`): Light/Dark mode switcher backed by `AppProviders` (`localStorage`).
+
+Shared public layouts live in `src/components/layout/`:
+- `PublicNavbar` (`public-navbar.tsx`) + `PublicNavbarMobile` (`public-navbar-mobile.client.tsx`)
+- `PublicFooter` (`public-footer.tsx`)
