@@ -27,6 +27,10 @@ export const queryKeys = {
     details: () => [...queryKeys.workspaces.all, "detail"] as const,
     detail: (workspaceId: string) =>
       [...queryKeys.workspaces.details(), workspaceId] as const,
+    members: (workspaceId: string) =>
+      [...queryKeys.workspaces.detail(workspaceId), "members"] as const,
+    clients: (workspaceId: string) =>
+      [...queryKeys.workspaces.detail(workspaceId), "clients"] as const,
   },
   projects: {
     all: ["projects"] as const,
