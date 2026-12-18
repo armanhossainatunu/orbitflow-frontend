@@ -221,3 +221,60 @@ Always import shared UI primitives from `@/components/ui` instead of creating du
 Shared public layouts live in `src/components/layout/`:
 - `PublicNavbar` (`public-navbar.tsx`) + `PublicNavbarMobile` (`public-navbar-mobile.client.tsx`)
 - `PublicFooter` (`public-footer.tsx`)
+
+---
+
+## 9. Layouts & How to Work Inside Them
+
+All route-group layouts are **already built and wired** as Server Components. Teammates (`Dev 1`–`Dev 6`) must **never recreate sidebars, navbars, headers, or footers** inside feature pages.
+
+### 9.1 Route Group → Layout Mapping
+
+| Route Group / Path | Layout File | Shell Component | What Is Already Provided |
+| --- | --- | --- | --- |
+| Public (`/`, `/pricing`, `/about`, `/privacy`) | `src/app/layout.tsx` (uses `PublicNavbar` + `PublicFooter` per page) | `PublicNavbar` + `PublicFooter` | Sticky navbar, mobile drawer, `ThemeToggle`, footer |
+| Auth (`src/app/(auth)/*`) | `src/app/(auth)/layout.tsx` | `AuthShell` | Centered `420px` card, OrbitFlow logo, `ThemeToggle`, footer links |
+| Dashboard (`src/app/(dashboard)/*`) | `src/app/(dashboard)/layout.tsx` | `AppShell` | Collapsible `260px` sidebar (Redux `sidebarCollapsed`), `60px` top header, `OrgSwitcher` (Redux `activeOrgId`), search trigger, notification popover, `ThemeToggle`, user menu, mobile drawer |
+| Settings (`src/app/(dashboard)/settings/*`) | `src/app/(dashboard)/settings/layout.tsx` | `SettingsShell` | Settings breadcrumb, `PageHeader`, horizontal tabs (`General`, `Members`, `Billing`, `Audit Logs`, `Profile & Security`) |
+| Project Detail (`projects/[projectId]/*`) | Wrap page content in `<ProjectShell>` | `ProjectShell` | Project breadcrumb, title + visibility/status badges, action slot, tabs (`Overview`, `Board`, `Timeline`, `Deliverables`) |
+| Payment Callbacks (`src/app/payment/*`) | `src/app/payment/layout.tsx` | Minimal centered card | Clean header with OrbitFlow logo + `ThemeToggle`, centered `480px` `AppCard` |
+
+### 9.2 `src/components/layout/` File Tree
+
+```text
+src/components/layout/
+├── app-header.client.tsx          # Top 60px header (OrgSwitcher, search, notifications, user menu)
+├── app-shell.tsx                  # Master App Shell (Sidebar + Header + main container)
+├── app-sidebar.client.tsx         # Collapsible left sidebar + mobile drawer (Redux UI slice)
+├── auth-shell.tsx                 # Centered auth card shell
+├── index.ts                       # Barrel exports for all layout shells
+├── project-shell.tsx              # Project detail header + breadcrumb shell
+├── project-tabs.client.tsx        # Active-aware project sub-nav tabs
+├── public-footer.tsx              # Public marketing footer
+├── public-navbar-mobile.client.tsx
+├── public-navbar.tsx              # Sticky public navbar
+├── settings-shell.tsx             # Organization settings header shell
+└── settings-tabs.client.tsx       # Active-aware settings sub-nav tabs
+```
+
+### 9.3 How to Add a New Page (Checklist)
+1. **Create a thin Server Component route** in `src/app/<group>/<route>/page.tsx` (export `metadata` for public pages; never put `"use client"` on `page.tsx` or `layout.tsx`).
+2. **Build feature logic inside `src/features/<module>/`**:
+   - API calls with `apiClient` (`ofetch`) in `api/`
+   - TanStack Query hooks (`queryKeys`) in `hooks/`
+   - Zod schemas in `schemas/`
+   - TypeScript interfaces in `types/`
+   - Interactive UI components (`"use client"`) in `components/`
+3. **Reuse shared primitives** from `@/components/ui` (`AppButton`, `AppCard`, `StatusBadge`, `KpiCard`, `PageHeader`, `EmptyState`, `ConfirmModal`, `LoadingSkeleton`, `AvatarStack`).
+4. **Use Redux (`@/store`) strictly for client/UI state** (`useAppDispatch` / `useAppSelector` for `sidebarCollapsed`, `activeOrgId`, filters, modals) and **TanStack Query** for all server data.
+
+### 9.4 6-Developer Ownership Table
+
+| Developer | Assigned Modules & Routes |
+| --- | --- |
+| **Dev 1** | `src/features/auth/`, `src/features/organizations/`, `(auth)/*`, `(dashboard)/settings/*` |
+| **Dev 2** | `src/components/layout/` (Master Shell), `src/features/workspaces/`, `(dashboard)/workspaces/*` |
+| **Dev 3** | `src/features/projects/`, `(dashboard)/projects/*` |
+| **Dev 4** | `src/features/tasks/`, `(dashboard)/my-work/`, `(dashboard)/dashboard/` |
+| **Dev 5** | `src/features/deliverables/`, `(dashboard)/deliverables/`, `(dashboard)/portal/` |
+| **Dev 6** | `src/features/payments/`, `src/features/notifications/`, `(dashboard)/notifications/`, `(dashboard)/admin/`, `payment/*` |

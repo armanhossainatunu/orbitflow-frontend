@@ -98,17 +98,32 @@ a {
   display: none;
 }
 
+.of-app-sidebar-desktop {
+  display: flex;
+}
+
+.of-app-mobile-only {
+  display: none;
+}
+
+.of-search-trigger {
+  display: inline-flex;
+}
+
 @media (max-width: 768px) {
   .of-grid-3,
   .of-grid-2 {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .of-nav-desktop {
+  .of-nav-desktop,
+  .of-app-sidebar-desktop,
+  .of-search-trigger {
     display: none;
   }
 
-  .of-nav-mobile-trigger {
+  .of-nav-mobile-trigger,
+  .of-app-mobile-only {
     display: inline-flex;
   }
 }
