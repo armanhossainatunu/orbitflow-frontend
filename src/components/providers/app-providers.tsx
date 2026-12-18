@@ -1,6 +1,7 @@
 "use client";
 
 import { AntdRegistry } from "@ant-design/nextjs-registry";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { App, ConfigProvider } from "antd";
@@ -12,6 +13,7 @@ import { getAntdTheme } from "@/theme/antd-theme";
 import type { OrbitflowColorMode } from "@/theme/tokens";
 
 const THEME_STORAGE_KEY = "orbitflow_theme_mode";
+const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 
 interface ThemeModeContextValue {
   colorMode: OrbitflowColorMode;
@@ -88,20 +90,22 @@ export function AppProviders({
 
   return (
     <Provider store={storeRef.current}>
-      <ThemeModeContext.Provider
-        value={{ colorMode, mounted, setColorMode, toggleColorMode }}
-      >
-        <AntdRegistry>
-          <ConfigProvider theme={getAntdTheme(colorMode)}>
-            <App>
-              <QueryClientProvider client={queryClient}>
-                {children}
-                <ReactQueryDevtools initialIsOpen={false} />
-              </QueryClientProvider>
-            </App>
-          </ConfigProvider>
-        </AntdRegistry>
-      </ThemeModeContext.Provider>
+      <GoogleOAuthProvider clientId={googleClientId}>
+        <ThemeModeContext.Provider
+          value={{ colorMode, mounted, setColorMode, toggleColorMode }}
+        >
+          <AntdRegistry>
+            <ConfigProvider theme={getAntdTheme(colorMode)}>
+              <App>
+                <QueryClientProvider client={queryClient}>
+                  {children}
+                  <ReactQueryDevtools initialIsOpen={false} />
+                </QueryClientProvider>
+              </App>
+            </ConfigProvider>
+          </AntdRegistry>
+        </ThemeModeContext.Provider>
+      </GoogleOAuthProvider>
     </Provider>
   );
 }
