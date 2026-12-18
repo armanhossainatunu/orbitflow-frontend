@@ -12,7 +12,8 @@ This file is the **single source of truth** for all engineers and AI coding agen
 | Package Manager | **`pnpm`** | `npm`, `yarn`, `bun` |
 | UI Library | **Ant Design (`antd` + `@ant-design/nextjs-registry` + `@ant-design/icons`)** | Tailwind CSS, MUI, Chakra, shadcn/ui |
 | Design Tokens | **Stitch-synced tokens** in `src/theme/tokens.ts` & `src/theme/antd-theme.ts` | Hardcoded arbitrary hex colors |
-| Server State | **TanStack Query (`@tanstack/react-query`)** | Redux, SWR, manual `useEffect` fetching |
+| Server State | **TanStack Query (`@tanstack/react-query`)** | SWR, manual `useEffect` fetching, storing API responses in Redux |
+| Client / Global UI State | **Redux Toolkit (`@reduxjs/toolkit`, `react-redux`)** | Unstructured global Context sprawl, raw `useDispatch` / `useSelector` |
 | Forms & Validation | **TanStack Form (`@tanstack/react-form`) + `zod`** | `react-hook-form`, Formik, Yup |
 | HTTP Client | **`ofetch`** via `src/lib/api/client.ts` | `axios`, raw unconfigured `fetch` |
 | Linter & Formatter | **Biome (`biome.json`)** | ESLint, Prettier |
@@ -20,10 +21,13 @@ This file is the **single source of truth** for all engineers and AI coding agen
 
 ### Core Engineering Rules
 1. **Use `ofetch`, never `axios`**: All HTTP calls must go through `apiClient` in `src/lib/api/client.ts` so `credentials: "include"`, `Authorization`, `x-organization-id`, and `401` refresh-token retry work consistently.
-2. **Use TanStack Form + Zod, never `react-hook-form`**: `@tanstack/react-form` v1+ supports Zod directly via Standard Schema (`validators: { onSubmit: mySchema }`).
-3. **Use Ant Design synced with Stitch tokens**: Never invent hex colors. Import tokens from `@/theme/tokens` and rely on `ConfigProvider` in `AppProviders`.
-4. **Use Biome, never ESLint or Prettier**: No `any` (`noExplicitAny: "error"`), always use `import type` for type-only imports (`useImportType: "error"`), double quotes, semicolons, 2-space indentation.
-5. **Keep `src/app/` thin**: Route files (`page.tsx`) should compose feature components from `src/features/<module>/components/` rather than containing business logic or API calls.
+2. **State Separation Rule (CRITICAL)**:
+   - **TanStack Query (`src/features/<module>/hooks/`)**: Owns all server/API data (fetching, caching, pagination, mutations, invalidation). **Do NOT duplicate API response arrays in Redux.**
+   - **Redux Toolkit (`src/store/`)**: Owns strictly client/UI/cross-feature global state (sidebar collapsed state, active org/workspace selection, Kanban filters/drawer state, modals, preferences). Always use typed `useAppDispatch` and `useAppSelector` from `@/store`—never raw `useDispatch` / `useSelector`.
+3. **Use TanStack Form + Zod, never `react-hook-form`**: `@tanstack/react-form` v1+ supports Zod directly via Standard Schema (`validators: { onSubmit: mySchema }`).
+4. **Use Ant Design synced with Stitch tokens**: Never invent hex colors. Import tokens from `@/theme/tokens` and rely on `ConfigProvider` in `AppProviders`.
+5. **Use Biome, never ESLint or Prettier**: No `any` (`noExplicitAny: "error"`), always use `import type` for type-only imports (`useImportType: "error"`), double quotes, semicolons, 2-space indentation.
+6. **Keep `src/app/` thin**: Route files (`page.tsx`) should compose feature components from `src/features/<module>/components/` rather than containing business logic or API calls.
 
 ---
 
@@ -89,6 +93,11 @@ orbitflow-frontend/
     │   ├── query/                  # Centralized TanStack Query key factory
     │   └── utils/                  # Pure helpers and formatters (dates, currency, etc.)
     ├── schemas/                    # Shared cross-feature Zod schemas (pagination, IDs)
+    ├── store/                      # Redux Toolkit client/UI state (makeStore, hooks, slices)
+    │   ├── slices/                 # Domain UI slices (ui.slice.ts + future feature UI slices)
+    │   ├── hooks.ts                # Typed useAppDispatch, useAppSelector, useAppStore
+    │   ├── store.ts                # configureStore via per-request makeStore()
+    │   └── index.ts                # Barrel export for store, hooks, and slice actions
     ├── types/                      # Global API response & RBAC role types
     ├── constants/                  # Route paths, role enums, status badge maps
     └── theme/                      # Stitch-extracted tokens & Ant Design ThemeConfig
@@ -103,6 +112,8 @@ orbitflow-frontend/
 | **Routes / Pages** | `src/app/<group>/<route>/page.tsx` (thin wrapper rendering a feature component) |
 | **API Functions** | `src/features/<module>/api/<module>.api.ts` (calling `apiClient` from `@/lib/api/client`) |
 | **Query & Mutation Hooks** | `src/features/<module>/hooks/use-<name>.ts` (using `queryKeys` from `@/lib/query/query-keys`) |
+| **Client / UI Redux Slices** | `src/store/slices/<name>.slice.ts` (registered in `src/store/store.ts` via PR) |
+| **Redux Store & Typed Hooks** | `src/store/store.ts`, `src/store/hooks.ts`, `src/store/index.ts` |
 | **Global Hooks** | `src/hooks/use-<name>.ts` |
 | **Zod Schemas & Validators** | `src/features/<module>/schemas/<name>.schema.ts` (or `src/schemas/` if shared across features) |
 | **Feature Types** | `src/features/<module>/types/<module>.types.ts` |
