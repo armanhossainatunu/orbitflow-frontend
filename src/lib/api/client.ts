@@ -5,29 +5,14 @@ import type { ApiErrorPayload, ApiResponse } from "@/types/api";
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1";
 
-const ACCESS_TOKEN_KEY = "orbitflow_access_token";
 const ORG_ID_KEY = "orbitflow_organization_id";
 
 interface AuthContextHandlers {
-  getAccessToken: () => string | null;
-  setAccessToken: (token: string | null) => void;
   getOrganizationId: () => string | null;
   onUnauthorized?: () => void;
 }
 
 const defaultHandlers: AuthContextHandlers = {
-  getAccessToken: () => {
-    if (typeof window === "undefined") return null;
-    return window.localStorage.getItem(ACCESS_TOKEN_KEY);
-  },
-  setAccessToken: (token) => {
-    if (typeof window === "undefined") return;
-    if (token) {
-      window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
-    } else {
-      window.localStorage.removeItem(ACCESS_TOKEN_KEY);
-    }
-  },
   getOrganizationId: () => {
     if (typeof window === "undefined") return null;
     return window.localStorage.getItem(ORG_ID_KEY);
@@ -35,7 +20,7 @@ const defaultHandlers: AuthContextHandlers = {
 };
 
 let authHandlers: AuthContextHandlers = defaultHandlers;
-let refreshPromise: Promise<string | null> | null = null;
+let refreshPromise: Promise<boolean> | null = null;
 
 export function configureApiAuth(handlers: Partial<AuthContextHandlers>): void {
   authHandlers = { ...authHandlers, ...handlers };
@@ -72,30 +57,20 @@ export function parseApiError(error: unknown): ApiClientError {
   return new ApiClientError("An unexpected error occurred", 500);
 }
 
-const COOKIE_REFRESH_SENTINEL = "__cookie_refreshed__";
-
-async function refreshAccessToken(): Promise<string | null> {
+async function refreshSessionCookies(): Promise<boolean> {
   if (refreshPromise) {
     return refreshPromise;
   }
 
-  refreshPromise = ofetch<ApiResponse<{ accessToken?: string }>>(
-    "/auth/refresh-token",
-    {
-      baseURL: API_BASE_URL,
-      method: "POST",
-      credentials: "include",
-    },
-  )
-    .then((res) => {
-      const nextToken = res.data?.accessToken ?? null;
-      authHandlers.setAccessToken(nextToken);
-      return nextToken ?? (res.success ? COOKIE_REFRESH_SENTINEL : null);
-    })
+  refreshPromise = ofetch<ApiResponse<unknown>>("/auth/refresh-token", {
+    baseURL: API_BASE_URL,
+    method: "POST",
+    credentials: "include",
+  })
+    .then((res) => Boolean(res?.success))
     .catch(() => {
-      authHandlers.setAccessToken(null);
       authHandlers.onUnauthorized?.();
-      return null;
+      return false;
     })
     .finally(() => {
       refreshPromise = null;
@@ -109,12 +84,7 @@ const rawClient = ofetch.create({
   credentials: "include",
   onRequest({ options }) {
     const headers = new Headers(options.headers);
-    const token = authHandlers.getAccessToken();
     const orgId = authHandlers.getOrganizationId();
-
-    if (token && !headers.has("Authorization")) {
-      headers.set("Authorization", `Bearer ${token}`);
-    }
 
     if (orgId && !headers.has("x-organization-id")) {
       headers.set("x-organization-id", orgId);
@@ -139,16 +109,9 @@ export async function apiClient<T>(
     const isRefreshRequest = request.includes("/auth/refresh-token");
 
     if (isUnauthorized && !isRefreshRequest) {
-      const refreshedToken = await refreshAccessToken();
-      if (refreshedToken) {
-        const retryHeaders = new Headers(options?.headers);
-        if (refreshedToken !== COOKIE_REFRESH_SENTINEL) {
-          retryHeaders.set("Authorization", `Bearer ${refreshedToken}`);
-        }
-        return rawClient<T>(request, {
-          ...options,
-          headers: retryHeaders,
-        });
+      const refreshed = await refreshSessionCookies();
+      if (refreshed) {
+        return rawClient<T>(request, options);
       }
     }
 
