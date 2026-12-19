@@ -9,6 +9,7 @@ import {
   SettingOutlined,
   UserOutlined,
 } from "@ant-design/icons";
+import { useQueryClient } from "@tanstack/react-query";
 import type { MenuProps } from "antd";
 import { Badge, Button, Dropdown, Popover, Space } from "antd";
 import Link from "next/link";
@@ -21,6 +22,7 @@ import {
   persistActiveOrgId,
 } from "@/features/organizations/api/organizations.api";
 import { useMyOrganizationsQuery } from "@/features/organizations/hooks/use-organizations";
+import { queryKeys } from "@/lib/query/query-keys";
 import {
   resetUiState,
   selectActiveOrgId,
@@ -55,6 +57,7 @@ export function AppHeader({
   onOpenMobileMenu,
 }: AppHeaderProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const dispatch = useAppDispatch();
   const reduxOrgId = useAppSelector(selectActiveOrgId);
 
@@ -90,6 +93,12 @@ export function AppHeader({
   const handleSelectOrg = (orgId: string) => {
     persistActiveOrgId(orgId);
     dispatch(setActiveOrgId(orgId));
+    void queryClient.invalidateQueries({ queryKey: queryKeys.workspaces.all });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.projects.all });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.organizations.details(),
+    });
   };
 
   const handleLogout = async () => {
