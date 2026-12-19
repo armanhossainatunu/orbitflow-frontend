@@ -12,10 +12,29 @@ interface AuthContextHandlers {
   onUnauthorized?: () => void;
 }
 
+const PUBLIC_OR_AUTH_PATHS = [
+  "/login",
+  "/register",
+  "/verify-email",
+  "/forgot-password",
+  "/verify-reset-otp",
+  "/reset-password",
+  "/accept-invitation",
+];
+
 const defaultHandlers: AuthContextHandlers = {
   getOrganizationId: () => {
     if (typeof window === "undefined") return null;
     return window.localStorage.getItem(ORG_ID_KEY);
+  },
+  onUnauthorized: () => {
+    if (typeof window === "undefined") return;
+    const { pathname, search } = window.location;
+    if (PUBLIC_OR_AUTH_PATHS.some((p) => pathname.startsWith(p))) {
+      return;
+    }
+    const target = `${pathname}${search}`;
+    window.location.assign(`/login?redirect=${encodeURIComponent(target)}`);
   },
 };
 
@@ -67,7 +86,13 @@ async function refreshSessionCookies(): Promise<boolean> {
     method: "POST",
     credentials: "include",
   })
-    .then((res) => Boolean(res?.success))
+    .then((res) => {
+      const ok = Boolean(res?.success);
+      if (!ok) {
+        authHandlers.onUnauthorized?.();
+      }
+      return ok;
+    })
     .catch(() => {
       authHandlers.onUnauthorized?.();
       return false;
@@ -101,10 +126,13 @@ export async function apiClient<T>(
   try {
     return await rawClient<T>(request, options);
   } catch (error) {
-    const isUnauthorized =
-      error instanceof FetchError &&
-      (error as FetchError & { response?: FetchResponse<unknown> }).response
-        ?.status === 401;
+    const status =
+      error instanceof FetchError
+        ? (error.statusCode ??
+          (error as FetchError & { response?: FetchResponse<unknown> }).response
+            ?.status)
+        : undefined;
+    const isUnauthorized = status === 401;
 
     const isRefreshRequest = request.includes("/auth/refresh-token");
 
