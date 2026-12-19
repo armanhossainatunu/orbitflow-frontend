@@ -127,7 +127,7 @@ export function OrganizationGeneralSettings() {
   };
 
   if (myOrgsQuery.isLoading || (resolvedOrgId && orgDetailQuery.isLoading)) {
-    return <LoadingSkeleton variant="card" count={1} />;
+    return <LoadingSkeleton variant="card" />;
   }
 
   if (!resolvedOrgId || !org) {
@@ -136,8 +136,15 @@ export function OrganizationGeneralSettings() {
         <EmptyState
           title="No organization found"
           description="Create your first organization to manage workspaces, team members, and client portals."
-          actionLabel="Create Organization"
-          onAction={() => setCreateOpen(true)}
+          action={
+            <AppButton
+              variant="primary"
+              icon={<PlusOutlined />}
+              onClick={() => setCreateOpen(true)}
+            >
+              Create Organization
+            </AppButton>
+          }
         />
         <CreateOrganizationModal
           open={createOpen}

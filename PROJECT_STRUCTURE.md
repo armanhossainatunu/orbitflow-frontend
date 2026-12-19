@@ -278,3 +278,26 @@ src/components/layout/
 | **Dev 4** | `src/features/tasks/`, `(dashboard)/my-work/`, `(dashboard)/dashboard/` |
 | **Dev 5** | `src/features/deliverables/`, `(dashboard)/deliverables/`, `(dashboard)/portal/` |
 | **Dev 6** | `src/features/payments/`, `src/features/notifications/`, `(dashboard)/notifications/`, `(dashboard)/admin/`, `payment/*` |
+
+---
+
+## 10. Authentication & RBAC Proxy (`src/proxy.ts`)
+
+OrbitFlow uses Next.js 16's **`src/proxy.ts`** convention (never the deprecated `middleware.ts`) to provide fast edge/server-side route gating from the verified `accessToken` / `refreshToken` `HttpOnly` cookies (`orbitflow-backend/src/app/utils/authCookie.ts`).
+
+### 10.1 Role → Allowed Routes Matrix
+
+| Role (Backend Enum) | Default Home | Allowed Route Prefixes | Restricted / Redirected |
+| --- | --- | --- | --- |
+| `SUPER_ADMIN` (`PlatformRole`) | `/admin` | `/admin/*`, `/dashboard/*`, `/my-work/*`, `/portal/*`, `/workspaces/*`, `/projects/*`, `/deliverables/*`, `/notifications/*`, `/settings/*` | Auth routes → `/admin` |
+| `ORG_ADMIN` (`OrganizationRole`) / `USER` (`PlatformRole`) | `/dashboard` | `/dashboard/*`, `/my-work/*`, `/portal/*`, `/workspaces/*`, `/projects/*`, `/deliverables/*`, `/notifications/*`, `/settings/*` | `/admin/*` → `/unauthorized` |
+| `ORG_MEMBER`, `PROJECT_MANAGER`, `TEAM_MEMBER` | `/dashboard` | `/dashboard/*`, `/my-work/*`, `/workspaces/*`, `/projects/*`, `/deliverables/*`, `/notifications/*`, `/settings/*` (except billing) | `/admin/*`, `/settings/billing/*` → `/unauthorized` |
+| `CLIENT`, `CLIENT_APPROVER`, `CLIENT_VIEWER` | `/portal` | `/portal/*` | `/admin/*` & internal routes (`/dashboard/*`, `/my-work/*`, `/workspaces/*`, `/projects/*`, `/deliverables/*`, `/notifications/*`, `/settings/*`) → `/unauthorized` |
+| Unauthenticated | `/login` | `/`, `/pricing`, `/about`, `/privacy`, `/payment/*`, `/unauthorized`, `/login`, `/register`, `/verify-email`, `/forgot-password`, `/verify-reset-otp`, `/reset-password`, `/accept-invitation` | Protected routes → `/login?redirect=<encoded_url>` |
+
+> **Note:** `/accept-invitation` always remains accessible (even when authenticated) so users can accept organization invitations seamlessly.
+
+### 10.2 Protecting New Routes
+1. Add any new public, auth, or protected route prefixes to `src/constants/routes.ts` (`PUBLIC_ROUTES`, `PUBLIC_PREFIXES`, `AUTH_ROUTES`, `PROTECTED_PREFIXES`, `INTERNAL_PREFIXES`).
+2. Add any role-specific gate in `src/proxy.ts` and ensure `config.matcher` excludes static assets.
+3. **Security Boundary Reminder:** `src/proxy.ts` provides fast route-level gating and UX redirects, while **`orbitflow-backend` (`authGuard`, `tenantGuard`, `rbacGuard`)** remains the authoritative security boundary for all API and tenant data access.

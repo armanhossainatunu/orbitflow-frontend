@@ -112,7 +112,7 @@ export function ProfileSecuritySettings() {
   };
 
   if (meQuery.isLoading) {
-    return <LoadingSkeleton variant="card" count={2} />;
+    return <LoadingSkeleton variant="card" rows={5} />;
   }
 
   return (

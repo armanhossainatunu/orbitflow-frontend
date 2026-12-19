@@ -401,7 +401,7 @@ export function OrganizationMembersPanel() {
   ];
 
   if (myOrgsQuery.isLoading || (resolvedOrgId && orgDetailQuery.isLoading)) {
-    return <LoadingSkeleton variant="table" count={1} />;
+    return <LoadingSkeleton variant="table" rows={5} />;
   }
 
   if (!resolvedOrgId) {

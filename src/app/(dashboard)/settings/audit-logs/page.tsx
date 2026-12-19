@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AppCard, EmptyState } from "@/components/ui";
+import { EmptyState } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Audit Logs | OrbitFlow",
@@ -8,11 +8,9 @@ export const metadata: Metadata = {
 
 export default function SettingsAuditLogsPage() {
   return (
-    <AppCard padding="xl">
-      <EmptyState
-        title="Organization Audit Logs"
-        description="Track role changes, member invitations, and workspace activity across your organization."
-      />
-    </AppCard>
+    <EmptyState
+      title="Organization Audit Logs"
+      description="Track role changes, member invitations, and workspace activity across your organization."
+    />
   );
 }
