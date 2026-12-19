@@ -1,11 +1,7 @@
 "use client";
 
 import { Card, Flex, Skeleton } from "antd";
-import {
-  orbitflowColors,
-  orbitflowRadius,
-  orbitflowSpacing,
-} from "@/theme/tokens";
+import { orbitflowRadius, orbitflowSpacing } from "@/theme/tokens";
 
 export type AuthLoadingVariant =
   "default" | "login" | "register" | "otp" | "forgot" | "reset" | "invitation";
@@ -101,7 +97,7 @@ export function AuthLoadingSkeleton({
       style={{
         minHeight: "100vh",
         width: "100%",
-        backgroundColor: orbitflowColors.light.surface,
+        backgroundColor: "var(--of-surface)",
         padding: orbitflowSpacing.gutterLg,
       }}
     >
@@ -109,15 +105,15 @@ export function AuthLoadingSkeleton({
         <Card
           styles={{
             body: {
-              padding: `${orbitflowSpacing.gutterXl}px 28px`,
+              padding: `${orbitflowSpacing.gutterXl}px`,
             },
           }}
           style={{
             width: "100%",
-            backgroundColor: orbitflowColors.light.surfaceCard,
-            border: `1px solid ${orbitflowColors.light.border}`,
-            borderRadius: orbitflowRadius.lg,
-            boxShadow: "0 1px 2px 0 rgba(15, 23, 42, 0.04)",
+            backgroundColor: "var(--of-surface-card)",
+            border: "1px solid var(--of-border)",
+            borderRadius: orbitflowRadius.md,
+            boxShadow: "none",
           }}
         >
           <Flex
@@ -236,7 +232,7 @@ export function AuthLoadingSkeleton({
               style={{
                 marginTop: orbitflowSpacing.gutterLg,
                 paddingTop: orbitflowSpacing.gutterMd,
-                borderTop: `1px solid ${orbitflowColors.light.borderSubtle}`,
+                borderTop: "1px solid var(--of-border-subtle)",
               }}
             >
               <Flex justify={config.isOtp ? "space-between" : "center"}>

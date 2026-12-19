@@ -1,16 +1,13 @@
 "use client";
 
 import { useForm } from "@tanstack/react-form";
-import { Alert, App, Button, Divider, Flex, Input } from "antd";
+import { Alert, App, Divider, Flex, Input } from "antd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AppButton } from "@/components/ui";
 import { parseApiError } from "@/lib/api/client";
-import {
-  orbitflowColors,
-  orbitflowRadius,
-  orbitflowSpacing,
-} from "@/theme/tokens";
+import { orbitflowRadius, orbitflowSpacing } from "@/theme/tokens";
 import { useRegisterMutation } from "../hooks/use-auth";
 import {
   type RegisterFormValues,
@@ -76,7 +73,7 @@ export function RegisterForm() {
           <Link
             href="/login"
             style={{
-              color: orbitflowColors.light.primary,
+              color: "var(--of-primary)",
               fontWeight: 500,
             }}
           >
@@ -160,7 +157,7 @@ export function RegisterForm() {
                 extra={
                   <PasswordStrengthMeter
                     password={field.state.value}
-                    helperText="Use 8+ chars with uppercase & symbol"
+                    helperText="Use 8+ chars with upper, lower, number & symbol"
                   />
                 }
               >
@@ -216,8 +213,8 @@ export function RegisterForm() {
 
           <form.Subscribe selector={(state) => [state.isSubmitting] as const}>
             {([isSubmitting]) => (
-              <Button
-                type="primary"
+              <AppButton
+                variant="primary"
                 htmlType="submit"
                 size="large"
                 block
@@ -225,12 +222,11 @@ export function RegisterForm() {
                 style={{
                   height: 40,
                   marginTop: orbitflowSpacing.gutterXs,
-                  fontWeight: 500,
                   borderRadius: orbitflowRadius.sm,
                 }}
               >
                 Create Account
-              </Button>
+              </AppButton>
             )}
           </form.Subscribe>
         </Flex>
@@ -241,7 +237,7 @@ export function RegisterForm() {
         style={{
           margin: `${orbitflowSpacing.gutterLg}px 0`,
           fontSize: 12,
-          color: orbitflowColors.light.onSurfaceMuted,
+          color: "var(--of-on-surface-muted)",
         }}
       >
         or

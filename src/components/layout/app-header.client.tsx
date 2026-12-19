@@ -12,20 +12,23 @@ import {
 import type { MenuProps } from "antd";
 import { Badge, Button, Dropdown, Popover, Space } from "antd";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo } from "react";
 import { StatusBadge, ThemeToggle } from "@/components/ui";
+import { useLogoutMutation, useMe } from "@/features/auth/hooks/use-auth";
 import {
+  getStoredOrgId,
+  persistActiveOrgId,
+} from "@/features/organizations/api/organizations.api";
+import { useMyOrganizationsQuery } from "@/features/organizations/hooks/use-organizations";
+import {
+  resetUiState,
   selectActiveOrgId,
   setActiveOrgId,
   useAppDispatch,
   useAppSelector,
 } from "@/store";
 import { orbitflowRadius, orbitflowSpacing, orbitflowTypography } from "@/theme/tokens";
-
-const DEMO_ORGS = [
-  { id: "org_devforge", name: "Dev Forge Studio", role: "ORG_ADMIN" },
-  { id: "org_acme", name: "Acme Product Lab", role: "MEMBER" },
-] as const;
 
 const DEMO_NOTIFICATIONS = [
   {
@@ -51,31 +54,75 @@ export function AppHeader({
   breadcrumbLabel = "Workspace",
   onOpenMobileMenu,
 }: AppHeaderProps) {
+  const router = useRouter();
   const dispatch = useAppDispatch();
-  const activeOrgId = useAppSelector(selectActiveOrgId) ?? DEMO_ORGS[0].id;
+  const reduxOrgId = useAppSelector(selectActiveOrgId);
+
+  const meQuery = useMe();
+  const orgsQuery = useMyOrganizationsQuery();
+  const logoutMutation = useLogoutMutation();
+
+  const orgs = orgsQuery.data ?? [];
+  const resolvedOrgId =
+    reduxOrgId ?? getStoredOrgId() ?? orgs[0]?.id ?? null;
+
+  useEffect(() => {
+    if (resolvedOrgId && resolvedOrgId !== reduxOrgId) {
+      persistActiveOrgId(resolvedOrgId);
+      dispatch(setActiveOrgId(resolvedOrgId));
+    }
+  }, [resolvedOrgId, reduxOrgId, dispatch]);
 
   const activeOrg = useMemo(
-    () => DEMO_ORGS.find((org) => org.id === activeOrgId) ?? DEMO_ORGS[0],
-    [activeOrgId],
+    () => orgs.find((org) => org.id === resolvedOrgId) ?? orgs[0] ?? null,
+    [orgs, resolvedOrgId],
   );
 
-  const orgMenuItems: MenuProps["items"] = DEMO_ORGS.map((org) => ({
-    key: org.id,
-    label: (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: orbitflowSpacing.gutterMd,
-        }}
-      >
-        <span>{org.name}</span>
-        <StatusBadge status="INTERNAL" label={org.role} />
-      </div>
-    ),
-    onClick: () => dispatch(setActiveOrgId(org.id)),
-  }));
+  const userInitials = useMemo(() => {
+    const displayName = meQuery.data?.name ?? meQuery.data?.email ?? "OF";
+    const parts = displayName.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? ""}`.toUpperCase();
+    }
+    return displayName.slice(0, 2).toUpperCase();
+  }, [meQuery.data]);
+
+  const handleSelectOrg = (orgId: string) => {
+    persistActiveOrgId(orgId);
+    dispatch(setActiveOrgId(orgId));
+  };
+
+  const handleLogout = async () => {
+    await logoutMutation.mutateAsync();
+    dispatch(resetUiState());
+    router.push("/login");
+  };
+
+  const orgMenuItems: MenuProps["items"] =
+    orgs.length > 0
+      ? orgs.map((org) => ({
+          key: org.id,
+          label: (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: orbitflowSpacing.gutterMd,
+              }}
+            >
+              <span>{org.name}</span>
+              {org.role ? <StatusBadge status="INTERNAL" label={org.role} /> : null}
+            </div>
+          ),
+          onClick: () => handleSelectOrg(org.id),
+        }))
+      : [
+          {
+            key: "create-org",
+            label: <Link href="/settings">Create Organization</Link>,
+          },
+        ];
 
   const userMenuItems: MenuProps["items"] = [
     {
@@ -93,7 +140,8 @@ export function AppHeader({
       key: "logout",
       icon: <LogoutOutlined />,
       danger: true,
-      label: <Link href="/login">Sign Out</Link>,
+      label: "Sign Out",
+      onClick: () => void handleLogout(),
     },
   ];
 
@@ -226,7 +274,7 @@ export function AppHeader({
               paddingInline: 8,
             }}
           >
-            <span>{activeOrg.name}</span>
+            <span>{activeOrg?.name ?? "Select Organization"}</span>
             <DownOutlined style={{ fontSize: 11 }} />
           </Button>
         </Dropdown>
@@ -337,7 +385,7 @@ export function AppHeader({
               fontWeight: 500,
             }}
           >
-            AR
+            {userInitials}
           </Button>
         </Dropdown>
       </div>

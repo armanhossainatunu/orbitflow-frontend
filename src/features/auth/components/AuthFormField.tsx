@@ -2,7 +2,6 @@
 
 import { Typography } from "antd";
 import type { ReactNode } from "react";
-import { orbitflowColors } from "@/theme/tokens";
 import { FieldError } from "./FieldError";
 
 const { Text } = Typography;
@@ -29,17 +28,17 @@ export function AuthFormField({
         style={{
           display: "block",
           marginBottom: 6,
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: 500,
-          lineHeight: "18px",
-          color: orbitflowColors.light.onSurface,
+          lineHeight: "20px",
+          color: "var(--of-on-surface)",
         }}
       >
         <Text
           style={{
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: 500,
-            color: orbitflowColors.light.onSurface,
+            color: "var(--of-on-surface)",
           }}
         >
           {label}

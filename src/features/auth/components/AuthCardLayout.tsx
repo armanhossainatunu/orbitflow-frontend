@@ -4,11 +4,8 @@ import { ArrowLeftOutlined } from "@ant-design/icons";
 import { Card, Flex, Typography } from "antd";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  orbitflowColors,
-  orbitflowRadius,
-  orbitflowSpacing,
-} from "@/theme/tokens";
+import { ThemeToggle } from "@/components/ui";
+import { orbitflowRadius, orbitflowSpacing } from "@/theme/tokens";
 
 const { Title, Text } = Typography;
 
@@ -25,10 +22,10 @@ function OrbitFlowBrandMark() {
         cx="12"
         cy="12"
         r="7.5"
-        stroke={orbitflowColors.light.onPrimary}
+        stroke="var(--of-on-primary)"
         strokeWidth="2.2"
       />
-      <circle cx="12" cy="12" r="2.75" fill={orbitflowColors.light.onPrimary} />
+      <circle cx="12" cy="12" r="2.75" fill="var(--of-on-primary)" />
     </svg>
   );
 }
@@ -62,25 +59,36 @@ export function AuthCardLayout({
       align="center"
       justify="center"
       style={{
+        position: "relative",
         minHeight: "100vh",
         width: "100%",
-        backgroundColor: orbitflowColors.light.surface,
+        backgroundColor: "var(--of-surface)",
         padding: orbitflowSpacing.gutterLg,
       }}
     >
+      <div
+        style={{
+          position: "absolute",
+          top: orbitflowSpacing.gutterMd,
+          right: orbitflowSpacing.gutterMd,
+        }}
+      >
+        <ThemeToggle />
+      </div>
+
       <div style={{ width: "100%", maxWidth: 420 }}>
         <Card
           styles={{
             body: {
-              padding: `${orbitflowSpacing.gutterXl}px 28px`,
+              padding: `${orbitflowSpacing.gutterXl}px`,
             },
           }}
           style={{
             width: "100%",
-            backgroundColor: orbitflowColors.light.surfaceCard,
-            border: `1px solid ${orbitflowColors.light.border}`,
-            borderRadius: orbitflowRadius.lg,
-            boxShadow: "0 1px 2px 0 rgba(15, 23, 42, 0.04)",
+            backgroundColor: "var(--of-surface-card)",
+            border: "1px solid var(--of-border)",
+            borderRadius: orbitflowRadius.md,
+            boxShadow: "none",
           }}
         >
           <Flex
@@ -95,16 +103,14 @@ export function AuthCardLayout({
               align="center"
               justify="center"
               style={{
-                width: 40,
-                height: 40,
-                borderRadius: 10,
+                width: 36,
+                height: 36,
+                borderRadius: orbitflowRadius.sm,
                 marginBottom: orbitflowSpacing.gutterMd,
                 backgroundColor: isBrand
-                  ? orbitflowColors.light.primary
-                  : orbitflowColors.light.internalContainer,
-                color: isBrand
-                  ? orbitflowColors.light.onPrimary
-                  : orbitflowColors.light.primary,
+                  ? "var(--of-primary)"
+                  : "var(--of-internal-bg)",
+                color: isBrand ? "var(--of-on-primary)" : "var(--of-primary)",
                 fontSize: 18,
               }}
             >
@@ -115,11 +121,11 @@ export function AuthCardLayout({
               level={3}
               style={{
                 margin: 0,
-                fontSize: 22,
-                lineHeight: "30px",
+                fontSize: 24,
+                lineHeight: "32px",
                 fontWeight: 600,
                 letterSpacing: "-0.02em",
-                color: orbitflowColors.light.onSurface,
+                color: "var(--of-on-surface)",
               }}
             >
               {title}
@@ -127,10 +133,10 @@ export function AuthCardLayout({
 
             <Text
               style={{
-                marginTop: 6,
+                marginTop: 4,
                 fontSize: 14,
                 lineHeight: "20px",
-                color: orbitflowColors.light.onSurfaceMuted,
+                color: "var(--of-on-surface-muted)",
               }}
             >
               {subtitle}
@@ -144,7 +150,7 @@ export function AuthCardLayout({
               style={{
                 marginTop: orbitflowSpacing.gutterLg,
                 paddingTop: orbitflowSpacing.gutterMd,
-                borderTop: `1px solid ${orbitflowColors.light.borderSubtle}`,
+                borderTop: "1px solid var(--of-border-subtle)",
               }}
             >
               {cardFooter ?? (
@@ -157,7 +163,7 @@ export function AuthCardLayout({
                       gap: 6,
                       fontSize: 13,
                       fontWeight: 500,
-                      color: orbitflowColors.light.onSurfaceSecondary,
+                      color: "var(--of-on-surface-secondary)",
                     }}
                   >
                     <ArrowLeftOutlined style={{ fontSize: 12 }} />
@@ -174,8 +180,8 @@ export function AuthCardLayout({
             style={{
               marginTop: orbitflowSpacing.gutterMd,
               textAlign: "center",
-              fontSize: 13,
-              color: orbitflowColors.light.onSurfaceMuted,
+              fontSize: 14,
+              color: "var(--of-on-surface-muted)",
             }}
           >
             {belowCard}

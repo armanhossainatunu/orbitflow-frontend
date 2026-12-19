@@ -6,10 +6,12 @@ import type {
   AuthUser,
   ForgotPasswordPayload,
   GoogleLoginPayload,
+  InvitationVerificationResponse,
   LoginPayload,
   RegisterPayload,
   RegisterResponse,
   ResetPasswordPayload,
+  UpdatePasswordPayload,
   VerifyEmailPayload,
   VerifyResetOtpPayload,
 } from "../types/auth.types";
@@ -123,11 +125,19 @@ export const authApi = {
     });
   },
 
+  async verifyInvitation(
+    token: string,
+  ): Promise<ApiResponse<InvitationVerificationResponse>> {
+    return apiClient<ApiResponse<InvitationVerificationResponse>>(
+      `/invitations/verify/${encodeURIComponent(token)}`,
+    );
+  },
+
   async acceptInvitation(
     payload: AcceptInvitationPayload,
   ): Promise<ApiResponse<AuthSessionResponse>> {
     return apiClient<ApiResponse<AuthSessionResponse>>(
-      "/auth/accept-invitation",
+      "/invitations/accept",
       {
         method: "POST",
         body: payload,
@@ -143,5 +153,23 @@ export const authApi = {
 
   async getMe(): Promise<ApiResponse<AuthUser>> {
     return apiClient<ApiResponse<AuthUser>>("/auth/me");
+  },
+
+  async updateMe(
+    payload: FormData | { name: string },
+  ): Promise<ApiResponse<AuthUser>> {
+    return apiClient<ApiResponse<AuthUser>>("/auth/me", {
+      method: "PATCH",
+      body: payload,
+    });
+  },
+
+  async updatePassword(
+    payload: UpdatePasswordPayload,
+  ): Promise<ApiResponse<null>> {
+    return apiClient<ApiResponse<null>>("/auth/update-password", {
+      method: "PATCH",
+      body: payload,
+    });
   },
 };

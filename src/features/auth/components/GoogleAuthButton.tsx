@@ -1,10 +1,11 @@
 "use client";
 
 import { useGoogleLogin, useGoogleOAuth } from "@react-oauth/google";
-import { App, Button } from "antd";
+import { App } from "antd";
 import { useRouter } from "next/navigation";
+import { AppButton } from "@/components/ui";
 import { parseApiError } from "@/lib/api/client";
-import { orbitflowColors, orbitflowRadius } from "@/theme/tokens";
+import { orbitflowRadius } from "@/theme/tokens";
 import { useGoogleLoginMutation } from "../hooks/use-auth";
 
 interface GoogleAuthButtonProps {
@@ -95,7 +96,8 @@ export function GoogleAuthButton({
   };
 
   return (
-    <Button
+    <AppButton
+      variant="secondary"
       size="large"
       block
       disabled={disabled || googleLoginMutation.isPending}
@@ -108,14 +110,10 @@ export function GoogleAuthButton({
         alignItems: "center",
         justifyContent: "center",
         gap: 8,
-        fontWeight: 500,
         borderRadius: orbitflowRadius.sm,
-        borderColor: orbitflowColors.light.border,
-        color: orbitflowColors.light.onSurface,
-        backgroundColor: orbitflowColors.light.surfaceCard,
       }}
     >
       {label}
-    </Button>
+    </AppButton>
   );
 }

@@ -1,11 +1,7 @@
 "use client";
 
 import { Flex, Typography } from "antd";
-import {
-  orbitflowColors,
-  orbitflowRadius,
-  orbitflowSpacing,
-} from "@/theme/tokens";
+import { orbitflowRadius, orbitflowSpacing } from "@/theme/tokens";
 
 const { Text } = Typography;
 
@@ -27,10 +23,10 @@ function calculatePasswordStrength(password: string): number {
 }
 
 function getActiveSegmentColor(score: number): string {
-  if (score <= 1) return orbitflowColors.light.onErrorContainer;
-  if (score === 2) return orbitflowColors.light.primary;
-  if (score === 3) return orbitflowColors.light.primary;
-  return orbitflowColors.light.onClientContainer;
+  if (score <= 1) return "var(--of-error-fg)";
+  if (score === 2) return "var(--of-primary)";
+  if (score === 3) return "var(--of-primary)";
+  return "var(--of-client-fg)";
 }
 
 export function PasswordStrengthMeter({
@@ -53,9 +49,7 @@ export function PasswordStrengthMeter({
                 flex: 1,
                 height: 3,
                 borderRadius: orbitflowRadius.full,
-                backgroundColor: isActive
-                  ? activeColor
-                  : orbitflowColors.light.border,
+                backgroundColor: isActive ? activeColor : "var(--of-border)",
                 transition: "background-color 150ms ease-out",
               }}
             />
@@ -70,7 +64,7 @@ export function PasswordStrengthMeter({
             marginTop: 6,
             fontSize: 12,
             lineHeight: "16px",
-            color: orbitflowColors.light.onSurfaceMuted,
+            color: "var(--of-on-surface-muted)",
           }}
         >
           {helperText}

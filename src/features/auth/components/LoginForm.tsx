@@ -1,32 +1,18 @@
 "use client";
 
 import { useForm } from "@tanstack/react-form";
-import {
-  Alert,
-  App,
-  Button,
-  Checkbox,
-  Divider,
-  Flex,
-  Input,
-  Typography,
-} from "antd";
+import { Alert, App, Divider, Flex, Input } from "antd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AppButton } from "@/components/ui";
 import { parseApiError } from "@/lib/api/client";
-import {
-  orbitflowColors,
-  orbitflowRadius,
-  orbitflowSpacing,
-} from "@/theme/tokens";
+import { orbitflowRadius, orbitflowSpacing } from "@/theme/tokens";
 import { useLoginMutation } from "../hooks/use-auth";
 import { type LoginFormValues, loginSchema } from "../schemas/auth.schema";
 import { AuthCardLayout } from "./AuthCardLayout";
 import { AuthFormField } from "./AuthFormField";
 import { GoogleAuthButton } from "./GoogleAuthButton";
-
-const { Text } = Typography;
 
 interface LoginFormProps {
   redirectTo?: string;
@@ -75,7 +61,7 @@ export function LoginForm({ redirectTo = "/dashboard" }: LoginFormProps) {
           <Link
             href="/register"
             style={{
-              color: orbitflowColors.light.primary,
+              color: "var(--of-primary)",
               fontWeight: 500,
             }}
           >
@@ -150,31 +136,13 @@ export function LoginForm({ redirectTo = "/dashboard" }: LoginFormProps) {
             )}
           </form.Field>
 
-          <Flex align="center" justify="space-between">
-            {/* <form.Field name="rememberMe">
-              {(field) => (
-                <Checkbox
-                  checked={field.state.value}
-                  onChange={(event) => field.handleChange(event.target.checked)}
-                >
-                  <Text
-                    style={{
-                      fontSize: 13,
-                      color: orbitflowColors.light.onSurfaceSecondary,
-                    }}
-                  >
-                    Remember me
-                  </Text>
-                </Checkbox>
-              )}
-            </form.Field> */}
-
+          <Flex align="center" justify="flex-end">
             <Link
               href="/forgot-password"
               style={{
                 fontSize: 13,
                 fontWeight: 500,
-                color: orbitflowColors.light.primary,
+                color: "var(--of-primary)",
               }}
             >
               Forgot password?
@@ -183,20 +151,19 @@ export function LoginForm({ redirectTo = "/dashboard" }: LoginFormProps) {
 
           <form.Subscribe selector={(state) => [state.isSubmitting] as const}>
             {([isSubmitting]) => (
-              <Button
-                type="primary"
+              <AppButton
+                variant="primary"
                 htmlType="submit"
                 size="large"
                 block
                 loading={isSubmitting || loginMutation.isPending}
                 style={{
                   height: 40,
-                  fontWeight: 500,
                   borderRadius: orbitflowRadius.sm,
                 }}
               >
                 Sign In
-              </Button>
+              </AppButton>
             )}
           </form.Subscribe>
         </Flex>
@@ -207,7 +174,7 @@ export function LoginForm({ redirectTo = "/dashboard" }: LoginFormProps) {
         style={{
           margin: `${orbitflowSpacing.gutterLg}px 0`,
           fontSize: 12,
-          color: orbitflowColors.light.onSurfaceMuted,
+          color: "var(--of-on-surface-muted)",
         }}
       >
         or

@@ -2,16 +2,13 @@
 
 import { ArrowLeftOutlined, MailOutlined } from "@ant-design/icons";
 import { useForm } from "@tanstack/react-form";
-import { Alert, App, Button, Flex, Typography } from "antd";
+import { Alert, App, Flex, Typography } from "antd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AppButton } from "@/components/ui";
 import { parseApiError } from "@/lib/api/client";
-import {
-  orbitflowColors,
-  orbitflowRadius,
-  orbitflowSpacing,
-} from "@/theme/tokens";
+import { orbitflowRadius, orbitflowSpacing } from "@/theme/tokens";
 import {
   getResetPasswordEmail,
   persistResetPasswordEmail,
@@ -119,7 +116,7 @@ export function VerifyResetOtpForm({ email }: VerifyResetOtpFormProps) {
             <Text
               style={{
                 fontSize: 13,
-                color: orbitflowColors.light.onSurfaceMuted,
+                color: "var(--of-on-surface-muted)",
                 fontVariantNumeric: "tabular-nums",
               }}
             >
@@ -130,14 +127,14 @@ export function VerifyResetOtpForm({ email }: VerifyResetOtpFormProps) {
               style={{
                 fontSize: 13,
                 fontWeight: 500,
-                color: orbitflowColors.light.onErrorContainer,
+                color: "var(--of-error-fg)",
               }}
             >
               OTP expired.{" "}
               <Link
                 href="/forgot-password"
                 style={{
-                  color: orbitflowColors.light.primary,
+                  color: "var(--of-primary)",
                   textDecoration: "underline",
                 }}
               >
@@ -154,7 +151,7 @@ export function VerifyResetOtpForm({ email }: VerifyResetOtpFormProps) {
               gap: 6,
               fontSize: 13,
               fontWeight: 500,
-              color: orbitflowColors.light.onSurfaceSecondary,
+              color: "var(--of-on-surface-secondary)",
             }}
           >
             <ArrowLeftOutlined style={{ fontSize: 12 }} />
@@ -206,20 +203,19 @@ export function VerifyResetOtpForm({ email }: VerifyResetOtpFormProps) {
 
           <form.Subscribe selector={(state) => [state.isSubmitting] as const}>
             {([isSubmitting]) => (
-              <Button
-                type="primary"
+              <AppButton
+                variant="primary"
                 htmlType="submit"
                 size="large"
                 block
                 loading={isSubmitting || verifyResetOtpMutation.isPending}
                 style={{
                   height: 40,
-                  fontWeight: 500,
                   borderRadius: orbitflowRadius.sm,
                 }}
               >
                 Verify OTP
-              </Button>
+              </AppButton>
             )}
           </form.Subscribe>
         </Flex>

@@ -3,7 +3,10 @@ import { z } from "zod";
 export const passwordPolicySchema = z
   .string()
   .min(8, "Password must be at least 8 characters")
+  .max(128, "Password must be at most 128 characters")
   .regex(/[A-Z]/, "Include at least one uppercase letter")
+  .regex(/[a-z]/, "Include at least one lowercase letter")
+  .regex(/[0-9]/, "Include at least one number")
   .regex(/[^A-Za-z0-9]/, "Include at least one symbol");
 
 export const loginSchema = z.object({
@@ -18,7 +21,8 @@ export const registerSchema = z
     fullName: z
       .string()
       .trim()
-      .min(2, "Full name must be at least 2 characters"),
+      .min(3, "Full name must be at least 3 characters")
+      .max(150, "Full name must be at most 150 characters"),
     email: z.email("Enter a valid work email address"),
     password: passwordPolicySchema,
     confirmPassword: z.string().min(1, "Please confirm your password"),
@@ -59,7 +63,8 @@ export const acceptInvitationSchema = z
     fullName: z
       .string()
       .trim()
-      .min(2, "Full name must be at least 2 characters"),
+      .min(3, "Full name must be at least 3 characters")
+      .max(150, "Full name must be at most 150 characters"),
     password: passwordPolicySchema,
     confirmPassword: z.string().min(1, "Please confirm your password"),
   })
@@ -69,3 +74,26 @@ export const acceptInvitationSchema = z
   });
 
 export type AcceptInvitationFormValues = z.infer<typeof acceptInvitationSchema>;
+
+export const updateProfileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(3, "Name must be at least 3 characters")
+    .max(150, "Name must be at most 150 characters"),
+});
+
+export type UpdateProfileFormValues = z.infer<typeof updateProfileSchema>;
+
+export const updatePasswordSchema = z
+  .object({
+    oldPassword: z.string().min(1, "Current password is required"),
+    newPassword: passwordPolicySchema,
+    confirmPassword: z.string().min(1, "Please confirm your new password"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "New passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+export type UpdatePasswordFormValues = z.infer<typeof updatePasswordSchema>;

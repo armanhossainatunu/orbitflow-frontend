@@ -14,6 +14,7 @@ import type {
   RegisterPayload,
   RegisterResponse,
   ResetPasswordPayload,
+  UpdatePasswordPayload,
   VerifyEmailPayload,
   VerifyResetOtpPayload,
 } from "../types/auth.types";
@@ -40,7 +41,9 @@ function syncSessionFromResponse(
   const orgId =
     "organizationId" in payload
       ? (payload.organizationId ?? user?.organizationId)
-      : user?.organizationId;
+      : "organization" in payload && payload.organization
+        ? payload.organization.id
+        : user?.organizationId;
 
   if (accessToken || orgId) {
     persistAuthSession(accessToken, orgId);
@@ -129,6 +132,16 @@ export function useResetPasswordMutation() {
   });
 }
 
+export function useVerifyInvitationQuery(token?: string) {
+  return useQuery({
+    queryKey: ["invitations", "verify", token ?? ""] as const,
+    queryFn: () => authApi.verifyInvitation(token ?? ""),
+    select: (res) => res?.data ?? null,
+    enabled: Boolean(token && token.trim().length > 0),
+    retry: false,
+  });
+}
+
 export function useAcceptInvitationMutation() {
   const queryClient = useQueryClient();
 
@@ -138,6 +151,28 @@ export function useAcceptInvitationMutation() {
     onSuccess: (res) => {
       syncSessionFromResponse(queryClient, res);
     },
+  });
+}
+
+export function useUpdateMeMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: FormData | { name: string }) =>
+      authApi.updateMe(payload),
+    onSuccess: (res) => {
+      if (res?.data) {
+        queryClient.setQueryData(queryKeys.auth.me(), res);
+      }
+      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() });
+    },
+  });
+}
+
+export function useUpdatePasswordMutation() {
+  return useMutation({
+    mutationFn: (payload: UpdatePasswordPayload) =>
+      authApi.updatePassword(payload),
   });
 }
 

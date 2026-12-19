@@ -2,9 +2,10 @@
 
 import { KeyOutlined } from "@ant-design/icons";
 import { useForm } from "@tanstack/react-form";
-import { Alert, App, Button, Flex, Input } from "antd";
+import { Alert, App, Flex, Input } from "antd";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AppButton } from "@/components/ui";
 import { parseApiError } from "@/lib/api/client";
 import { orbitflowRadius, orbitflowSpacing } from "@/theme/tokens";
 import { persistResetPasswordEmail } from "../api/auth.api";
@@ -98,8 +99,8 @@ export function ForgotPasswordForm() {
 
           <form.Subscribe selector={(state) => [state.isSubmitting] as const}>
             {([isSubmitting]) => (
-              <Button
-                type="primary"
+              <AppButton
+                variant="primary"
                 htmlType="submit"
                 size="large"
                 block
@@ -107,12 +108,11 @@ export function ForgotPasswordForm() {
                 style={{
                   height: 40,
                   marginTop: orbitflowSpacing.gutterXs,
-                  fontWeight: 500,
                   borderRadius: orbitflowRadius.sm,
                 }}
               >
                 Send Reset OTP
-              </Button>
+              </AppButton>
             )}
           </form.Subscribe>
         </Flex>

@@ -3,7 +3,7 @@
 import type { InputRef } from "antd";
 import { Flex, Input } from "antd";
 import { useRef } from "react";
-import { orbitflowColors, orbitflowRadius } from "@/theme/tokens";
+import { orbitflowRadius } from "@/theme/tokens";
 
 interface OtpCodeInputProps {
   value: string;
@@ -118,7 +118,7 @@ export function OtpCodeInput({
             fontSize: 18,
             fontWeight: 600,
             borderRadius: orbitflowRadius.md,
-            color: orbitflowColors.light.onSurface,
+            color: "var(--of-on-surface)",
           }}
         />
       ))}

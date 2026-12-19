@@ -18,7 +18,13 @@ export interface AuthUser {
 export interface AuthSessionResponse {
   user?: AuthUser;
   accessToken?: string;
+  refreshToken?: string;
   organizationId?: string | null;
+  organization?: {
+    id: string;
+    name: string;
+    slug: string;
+  };
 }
 
 export interface LoginPayload {
@@ -66,6 +72,39 @@ export interface ResetPasswordPayload {
 
 export interface AcceptInvitationPayload {
   token: string;
-  fullName?: string;
+  name?: string;
   password?: string;
+}
+
+export interface InvitationVerificationResponse {
+  id: string;
+  organizationId: string;
+  workspaceId?: string | null;
+  email: string;
+  role: string;
+  invitationType: string;
+  status: string;
+  expiresAt: string;
+  organization: {
+    id: string;
+    name: string;
+    slug: string;
+  };
+  workspace?: {
+    id: string;
+    name: string;
+    type: string;
+  } | null;
+  inviter?: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  accountExists: boolean;
+}
+
+export interface UpdatePasswordPayload {
+  oldPassword: string;
+  newPassword: string;
+  confirmPassword: string;
 }
