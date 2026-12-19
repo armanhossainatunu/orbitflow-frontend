@@ -33,14 +33,14 @@ function OrganizationEditor({ initial, onSave, onCancel }: {
     <form onSubmit={(event) => { event.preventDefault(); event.stopPropagation(); void form.handleSubmit(); }} className={styles.form}>
       {error && <Alert type="error" showIcon title={error} />}
       <form.Field name="name">{(field) => (
-        <label className={styles.field}>Organization name
-          <Input value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} placeholder="e.g. Northstar Studio" maxLength={120} />
+        <label htmlFor="organization-name" className={styles.field}>Organization name
+          <Input id="organization-name" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} placeholder="e.g. Northstar Studio" maxLength={120} />
           {field.state.meta.errors.length > 0 && <Typography.Text type="danger" className={styles.error}>Enter a name of 2 to 120 characters.</Typography.Text>}
         </label>
       )}</form.Field>
       <form.Field name="description">{(field) => (
-        <label className={styles.field}>Description
-          <Input.TextArea value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} placeholder="What does this organization work on?" rows={4} maxLength={1000} />
+        <label htmlFor="organization-description" className={styles.field}>Description
+          <Input.TextArea id="organization-description" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} placeholder="What does this organization work on?" rows={4} maxLength={1000} />
           {field.state.meta.errors.length > 0 && <Typography.Text type="danger" className={styles.error}>Use at most 1000 characters.</Typography.Text>}
         </label>
       )}</form.Field>
@@ -74,7 +74,7 @@ export function OrganizationsPanel() {
       {error && <Alert type="error" showIcon title="Could not load organizations" description={error.message} action={<Button onClick={refresh}>Retry</Button>} />}
       <div className={styles.columns}>
         <Card title="Your organizations" className={styles.card}>
-          {isPending ? <Skeleton active paragraph={{ rows: 3 }} /> : organizations.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No organizations yet" /> : (
+          {isPending ? <Skeleton active paragraph={{ rows: 3 }} /> : error && organizations.length === 0 ? null : organizations.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No organizations yet" /> : (
             <div className={styles.list}>
               {organizations.map((org) => (
                 <div key={org.id} className={`${styles.orgRow} ${organization?.id === org.id ? styles.selected : ""}`}>
@@ -89,7 +89,7 @@ export function OrganizationsPanel() {
           )}
         </Card>
         <Card title={<span><TeamOutlined /> Organization members</span>} className={styles.card}>
-          {!organization ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Select an organization" /> : members.isPending ? <Skeleton active paragraph={{ rows: 3 }} /> : members.error ? <Alert type="error" showIcon title="Could not load members" description={members.error.message} /> : (
+          {!organization ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Select an organization" /> : members.isPending ? <Skeleton active paragraph={{ rows: 3 }} /> : members.error ? <Alert type="error" showIcon title="Could not load members" description={members.error.message} action={<Button onClick={() => { void members.refetch(); }}>Retry</Button>} /> : (
             <List dataSource={members.data ?? []} locale={{ emptyText: "No members to display" }} renderItem={(member) => (
               <List.Item key={member.userId}>
                 <List.Item.Meta avatar={<Avatar>{(member.user?.name ?? member.userId).charAt(0).toUpperCase()}</Avatar>} title={member.user?.name ?? member.userId} description={member.user?.email ?? member.status} />

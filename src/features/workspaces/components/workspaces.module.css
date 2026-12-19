@@ -23,7 +23,7 @@
 .cardFooter { color: var(--of-primary); font-size: 13px; font-weight: 600; margin-top: auto; padding-top: 10px; display: flex; align-items: center; gap: 7px; }
 .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .metricCard, .detailCard { border-color: var(--of-border) !important; border-radius: 14px; }
-.metricCard :global(.ant-card-body) { display: flex; flex-direction: column; gap: 8px; }
+.metricCard > div { display: flex; flex-direction: column; gap: 8px; }
 .metricCard strong { color: var(--of-text); font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .metricCard span:last-child { color: var(--of-secondary); font-size: 13px; }
 .subheading { align-items: flex-end; margin: 8px 0 16px; }

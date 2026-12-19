@@ -19,9 +19,18 @@ export function WorkspaceOverview() {
   ];
   return (
     <section className={styles.page}>
-      <div className={styles.heading}><div><span className={styles.eyebrow}>COMMAND DASHBOARD</span><h1>Workspace overview</h1><p>{organization ? `A snapshot of ${organization.name}.` : "Your organization activity at a glance."}</p></div><Button type="primary" href="/workspaces">Browse workspaces <ArrowRightOutlined /></Button></div>
+      <div className={styles.heading}>
+        <div>
+          <span className={styles.eyebrow}>COMMAND DASHBOARD</span>
+          <h1>Workspace overview</h1>
+          <p>{organization ? `A snapshot of ${organization.name}.` : "Your organization activity at a glance."}</p>
+          </div>
+          <Button type="primary" href="/workspaces">Browse workspaces <ArrowRightOutlined /></Button>
+          </div>
       {error ? <Alert type="error" showIcon title="Could not load organizations" description={error.message} action={<Button onClick={refresh}>Retry</Button>} /> : isPending || (organization && query.isPending) ? <Skeleton active /> : !organization ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Create an organization to start"><Button type="primary" href="/settings">Manage organizations</Button></Empty>
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Create an organization to start">
+          <Button type="primary" href="/settings">Manage organizations</Button>
+          </Empty>
       ) : query.error ? <Alert type="error" showIcon title="Could not load workspace overview" description={query.error.message} action={<Button onClick={() => { void query.refetch(); }}>Retry</Button>} /> : <>
         <div className={styles.metrics}>{metrics.map((metric) => <Card key={metric.label} className={styles.metricCard}><span className={styles.metricIcon}>{metric.icon}</span><strong>{metric.value}</strong><span>{metric.label}</span></Card>)}</div>
         <div><div className={styles.subheading}><div><span className={styles.eyebrow}>YOUR SPACE</span><h2>Recent workspaces</h2></div><Link href="/workspaces">View directory <ArrowRightOutlined /></Link></div>

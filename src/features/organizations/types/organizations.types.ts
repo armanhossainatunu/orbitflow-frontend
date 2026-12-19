@@ -1,17 +1,11 @@
+import type { z } from "zod";
+import type { organizationResponseSchema } from "../schemas/organization.schema";
+
 export type OrganizationRole = "ORG_ADMIN" | "ORG_MEMBER";
 
 export type MemberStatus = "ACTIVE" | "INVITED" | "SUSPENDED";
 
-export interface Organization {
-  id: string;
-  name: string;
-  slug: string;
-  logo: string | null;
-  description: string | null;
-  createdById: string;
-  createdAt: string;
-  updatedAt: string;
-}
+export type Organization = z.infer<typeof organizationResponseSchema>;
 
 export interface OrganizationWithRole extends Organization {
   role: OrganizationRole;

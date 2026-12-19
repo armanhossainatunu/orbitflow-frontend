@@ -28,9 +28,6 @@ function invalidateOrganizationMembership(
       queryKey: queryKeys.organizations.detail(organizationId),
     }),
     queryClient.invalidateQueries({
-      queryKey: queryKeys.organizations.members(organizationId),
-    }),
-    queryClient.invalidateQueries({
       queryKey: queryKeys.organizations.lists(),
     }),
   ]);
