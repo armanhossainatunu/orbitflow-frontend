@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OrbitFlow Frontend
 
-## Getting Started
+OrbitFlow is a workspace console for managing organizations and internal or client workspaces.
 
-First, run the development server:
+## Getting started
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+Install Node.js and pnpm, then run these commands from the project directory.
+
+```powershell
+pnpm install
+Copy-Item .env.example .env.local
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `NEXT_PUBLIC_API_URL` in `.env.local` to your backend API base URL. The default is `http://localhost:5000/api/v1`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open [http://localhost:3000](http://localhost:3000). Organization and workspace data come from the backend API.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Available pages
 
-## Learn More
+| Route | Description |
+| --- | --- |
+| `/dashboard` | Organization overview and recent workspaces |
+| `/settings` | Create, edit and select organizations and view members |
+| `/workspaces` | Search, filter, create and edit workspaces |
+| `/workspaces/[workspaceId]` | Workspace details, members and clients |
 
-To learn more about Next.js, take a look at the following resources:
+The master shell provides responsive navigation, an organization switcher and light and dark modes. Collaboration items marked Soon are placeholders for future modules.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+src/
+  app/                       Next.js routes and layouts
+  components/layout/         Master shell and organization selection
+  components/providers/      Application providers
+  components/ui/             Shared UI components
+  features/organizations/    Organization UI, API, hooks and schemas
+  features/workspaces/       Workspace UI, API, hooks and schemas
+  lib/api/                   Shared API client
+  lib/query/                 Query keys
+  theme/                     Design tokens and Ant Design theme
+```
 
-## Deploy on Vercel
+## Commands
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Start the development server |
+| `pnpm build` | Create a production build |
+| `pnpm start` | Run the production build |
+| `pnpm format:check` | Check formatting with Biome |
+| `pnpm format:fix` | Format source files with Biome |
+| `pnpm lint:check` | Check source code with Biome |
+| `pnpm lint:fix` | Apply Biome lint fixes |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Stack
+
+Next.js App Router, React, TypeScript, Ant Design, TanStack Query, TanStack Form, Zod, ofetch and Biome.
+
+See [PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md) for team ownership and project conventions.
+
