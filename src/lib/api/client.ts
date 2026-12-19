@@ -57,16 +57,58 @@ export class ApiClientError extends Error {
   }
 }
 
+function extractPayload(raw: unknown): ApiErrorPayload | undefined {
+  if (!raw) return undefined;
+  if (typeof raw === "string") {
+    try {
+      return JSON.parse(raw) as ApiErrorPayload;
+    } catch {
+      return undefined;
+    }
+  }
+  if (typeof raw === "object") {
+    return raw as ApiErrorPayload;
+  }
+  return undefined;
+}
+
+function extractMessageFromPayload(payload?: ApiErrorPayload): string | undefined {
+  const nested = payload?.error?.message?.trim();
+  if (nested) return nested;
+  const topLevel = payload?.message?.trim();
+  if (topLevel) return topLevel;
+  return undefined;
+}
+
 export function parseApiError(error: unknown): ApiClientError {
   if (error instanceof ApiClientError) {
     return error;
   }
 
   if (error instanceof FetchError) {
-    const status = error.statusCode ?? 500;
-    const data = error.data as ApiErrorPayload | undefined;
-    const message = data?.message ?? error.message ?? "Request failed";
-    return new ApiClientError(message, status, data);
+    const fetchErr = error as FetchError & {
+      response?: FetchResponse<unknown> & { _data?: unknown };
+    };
+    const status = fetchErr.statusCode ?? fetchErr.response?.status ?? 500;
+    const data = extractPayload(fetchErr.data);
+    const responseData = extractPayload(fetchErr.response?._data);
+    const fallbackByStatus =
+      status === 404
+        ? "The requested resource was not found."
+        : status === 410
+          ? "This link is no longer valid."
+          : status === 409
+            ? "This action conflicts with the current state."
+            : status === 401
+              ? "Authentication required. Please sign in again."
+              : status === 403
+                ? "You do not have permission to perform this action."
+                : "Request failed. Please try again.";
+    const message =
+      extractMessageFromPayload(data) ??
+      extractMessageFromPayload(responseData) ??
+      fallbackByStatus;
+    return new ApiClientError(message, status, data ?? responseData);
   }
 
   if (error instanceof Error) {
