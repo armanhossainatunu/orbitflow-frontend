@@ -11,12 +11,13 @@ import {
 } from "@ant-design/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import type { MenuProps } from "antd";
-import { Button, Dropdown, Popover } from "antd";
+import { Badge, Button, Dropdown, Popover } from "antd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { StatusBadge, ThemeToggle } from "@/components/ui";
 import { useLogoutMutation, useMe } from "@/features/auth/hooks/use-auth";
+import { useNotificationsQuery } from "@/features/notifications/hooks/use-notifications";
 import {
   getStoredOrgId,
   persistActiveOrgId,
@@ -24,9 +25,15 @@ import {
 import { useMyOrganizationsQuery } from "@/features/organizations/hooks/use-organizations";
 import { queryKeys } from "@/lib/query/query-keys";
 import {
+  resetNotificationsUi,
+  resetTasksUi,
   resetUiState,
   selectActiveOrgId,
+  selectNotificationPopoverOpen,
+  selectUnreadNotificationsCount,
   setActiveOrgId,
+  setNotificationPopoverOpen,
+  setUnreadCount,
   useAppDispatch,
   useAppSelector,
 } from "@/store";
@@ -48,7 +55,17 @@ export function AppHeader({
 
   const meQuery = useMe();
   const orgsQuery = useMyOrganizationsQuery();
+  const notificationsQuery = useNotificationsQuery({ limit: 5 });
   const logoutMutation = useLogoutMutation();
+  const unreadCount = useAppSelector(selectUnreadNotificationsCount);
+  const popoverOpen = useAppSelector(selectNotificationPopoverOpen);
+
+  useEffect(() => {
+    const serverUnread = notificationsQuery.data?.meta?.unreadCount;
+    if (typeof serverUnread === "number") {
+      dispatch(setUnreadCount(serverUnread));
+    }
+  }, [notificationsQuery.data?.meta?.unreadCount, dispatch]);
 
   const orgs = orgsQuery.data ?? [];
   const resolvedOrgId =
@@ -89,6 +106,8 @@ export function AppHeader({
   const handleLogout = async () => {
     await logoutMutation.mutateAsync();
     dispatch(resetUiState());
+    dispatch(resetNotificationsUi());
+    dispatch(resetTasksUi());
     router.push("/login");
   };
 
@@ -314,18 +333,22 @@ export function AppHeader({
           content={notificationContent}
           trigger="click"
           placement="bottomRight"
+          open={popoverOpen}
+          onOpenChange={(open) => dispatch(setNotificationPopoverOpen(open))}
         >
-          <Button
-            type="default"
-            aria-label="Notifications"
-            icon={<BellOutlined />}
-            style={{
-              borderRadius: orbitflowRadius.sm,
-              borderColor: "var(--of-border)",
-              backgroundColor: "var(--of-surface-card)",
-              color: "var(--of-on-surface-secondary)",
-            }}
-          />
+          <Badge count={unreadCount} size="small" overflowCount={99}>
+            <Button
+              type="default"
+              aria-label="Notifications"
+              icon={<BellOutlined />}
+              style={{
+                borderRadius: orbitflowRadius.sm,
+                borderColor: "var(--of-border)",
+                backgroundColor: "var(--of-surface-card)",
+                color: "var(--of-on-surface-secondary)",
+              }}
+            />
+          </Badge>
         </Popover>
 
         <ThemeToggle />

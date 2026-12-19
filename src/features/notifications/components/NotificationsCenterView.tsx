@@ -2,7 +2,7 @@
 
 import { CheckOutlined, DeleteOutlined } from "@ant-design/icons";
 import { App, Flex, Space, Typography } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AppButton,
   AppCard,
@@ -13,6 +13,7 @@ import {
   StatusBadge,
 } from "@/components/ui";
 import { parseApiError } from "@/lib/api/client";
+import { setUnreadCount, useAppDispatch } from "@/store";
 import {
   orbitflowRadius,
   orbitflowSpacing,
@@ -31,6 +32,7 @@ const { Text } = Typography;
 type FilterTab = "ALL" | "UNREAD";
 
 export function NotificationsCenterView() {
+  const dispatch = useAppDispatch();
   const { message } = App.useApp();
   const [filter, setFilter] = useState<FilterTab>("ALL");
   const [toDelete, setToDelete] = useState<NotificationItem | null>(null);
@@ -46,6 +48,12 @@ export function NotificationsCenterView() {
 
   const items = query.data?.data ?? [];
   const unreadCount = query.data?.meta?.unreadCount ?? 0;
+
+  useEffect(() => {
+    if (typeof query.data?.meta?.unreadCount === "number") {
+      dispatch(setUnreadCount(query.data.meta.unreadCount));
+    }
+  }, [query.data?.meta?.unreadCount, dispatch]);
 
   const handleMarkAll = async () => {
     try {
