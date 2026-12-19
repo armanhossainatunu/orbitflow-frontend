@@ -1,0 +1,43 @@
+.page { display: flex; flex-direction: column; gap: 24px; animation: enter 180ms cubic-bezier(.2,0,0,1) both; }
+.heading, .subheading, .toolbar, .cardTop, .detailBanner { display: flex; align-items: center; gap: 12px; }
+.heading, .subheading, .toolbar, .detailBanner { justify-content: space-between; flex-wrap: wrap; }
+.heading { align-items: flex-end; }
+.eyebrow { color: var(--of-primary); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.heading h1, .subheading h2 { color: var(--of-text); letter-spacing: -.045em; margin: 4px 0; line-height: 1.2; }
+.heading h1 { font-size: clamp(28px, 4vw, 38px); font-weight: 650; }
+.heading p, .workspaceCard p { color: var(--of-secondary); margin: 0; line-height: 1.55; }
+.toolbar { padding: 14px; border: 1px solid var(--of-border); border-radius: 14px; background: var(--of-card); }
+.search { max-width: 330px; }
+.grid, .metrics, .detailGrid { display: grid; gap: 16px; }
+.grid { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.workspaceCard { background: var(--of-card); border: 1px solid var(--of-border); border-radius: 15px; padding: 20px; display: flex; flex-direction: column; gap: 15px; min-width: 0; transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+.workspaceCard:hover { transform: translateY(-3px); border-color: var(--of-primary); box-shadow: 0 10px 24px color-mix(in srgb, var(--of-primary) 9%, transparent); }
+.cardTop { gap: 8px; }
+.cardTop button { margin-left: auto; }
+.workspaceIcon, .metricIcon { display: grid; place-items: center; background: var(--of-internal); color: var(--of-on-internal); border-radius: 12px; width: 42px; height: 42px; font-size: 20px; }
+.clientIcon, .clientBadge { background: var(--of-client) !important; color: var(--of-on-client) !important; }
+.typeBadge { background: var(--of-internal); color: var(--of-on-internal); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600; }
+.cardLink { color: var(--of-text); text-decoration: none; display: flex; flex-direction: column; flex: 1; gap: 7px; }
+.cardLink h3 { font-size: 18px; font-weight: 650; letter-spacing: -.025em; margin: 0; overflow-wrap: anywhere; }
+.cardLink p { font-size: 14px; }
+.cardFooter { color: var(--of-primary); font-size: 13px; font-weight: 600; margin-top: auto; padding-top: 10px; display: flex; align-items: center; gap: 7px; }
+.metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.metricCard, .detailCard { border-color: var(--of-border) !important; border-radius: 14px; }
+.metricCard :global(.ant-card-body) { display: flex; flex-direction: column; gap: 8px; }
+.metricCard strong { color: var(--of-text); font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.metricCard span:last-child { color: var(--of-secondary); font-size: 13px; }
+.subheading { align-items: flex-end; margin: 8px 0 16px; }
+.subheading h2 { font-size: 24px; }
+.subheading a, .backLink { color: var(--of-primary); font-weight: 600; font-size: 13px; }
+.backLink { display: inline-flex; gap: 8px; align-items: center; width: fit-content; }
+.detailBanner { border: 1px solid var(--of-border); background: var(--of-card); border-radius: 12px; padding: 14px 16px; color: var(--of-muted); font-size: 13px; }
+.detailGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.form, .field { display: flex; flex-direction: column; }
+.form { gap: 16px; padding-top: 12px; }
+.field { gap: 7px; font-size: 13px; font-weight: 600; }
+.fieldError { font-size: 12px; font-weight: 400; }
+.formActions { display: flex; justify-content: flex-end; gap: 8px; }
+.emptyIcon { font-size: 40px; color: var(--of-muted); }
+@keyframes enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 720px) { .metrics, .detailGrid { grid-template-columns: 1fr; } .search { max-width: none; } .toolbar { align-items: stretch; } }
+@media (prefers-reduced-motion: reduce) { .page, .workspaceCard { animation: none; transition: none; } .workspaceCard:hover { transform: none; } }

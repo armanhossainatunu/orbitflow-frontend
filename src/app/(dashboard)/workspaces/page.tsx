@@ -1,10 +1,5 @@
-const page = () => {
-  return (
-    <div>
-      <h1>Workspaces</h1>
-      <p>Welcome to the Workspaces page!</p>
-    </div>
-  );
-};
+import { WorkspacesDirectory } from "@/features/workspaces/components/workspaces-directory.client";
 
-export default page;
+export default function WorkspacesPage() {
+  return <WorkspacesDirectory />;
+}
