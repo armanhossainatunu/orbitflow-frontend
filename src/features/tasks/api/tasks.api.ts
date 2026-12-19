@@ -14,17 +14,31 @@ import type {
   UpdateTaskPayload,
 } from "../types/tasks.types";
 
+const ALLOWED_SORT_BY = new Set([
+  "createdAt",
+  "dueDate",
+  "position",
+  "priority",
+]);
+
 function cleanQueryParams(
   filters?: TaskListFilters,
 ): Record<string, string | number> | undefined {
   if (!filters) return undefined;
 
   const query: Record<string, string | number> = {};
-  for (const [key, value] of Object.entries(filters)) {
-    if (value !== undefined && value !== null && value !== "") {
-      query[key] = value as string | number;
-    }
+  if (filters.page !== undefined) query.page = filters.page;
+  if (filters.limit !== undefined) query.limit = filters.limit;
+  if (filters.sortBy && ALLOWED_SORT_BY.has(filters.sortBy)) {
+    query.sortBy = filters.sortBy;
   }
+  if (filters.sortOrder) query.sortOrder = filters.sortOrder;
+  if (filters.projectId) query.projectId = filters.projectId;
+  if (filters.status) query.status = filters.status;
+  if (filters.priority) query.priority = filters.priority;
+  if (filters.assigneeId) query.assigneeId = filters.assigneeId;
+  if (filters.dueDate) query.dueDate = filters.dueDate;
+  if (filters.search?.trim()) query.searchTerm = filters.search.trim();
 
   return Object.keys(query).length > 0 ? query : undefined;
 }
@@ -41,9 +55,9 @@ export const tasksApi = {
     projectId: string,
     filters?: Omit<TaskListFilters, "projectId">,
   ): Promise<TaskListResponse> {
-    return apiClient<TaskListResponse>(`/tasks/project/${projectId}`, {
+    return apiClient<TaskListResponse>("/tasks", {
       method: "GET",
-      query: cleanQueryParams(filters),
+      query: cleanQueryParams({ ...filters, projectId }),
     });
   },
 
@@ -54,9 +68,21 @@ export const tasksApi = {
   },
 
   createTask(payload: CreateTaskPayload): Promise<ApiResponse<Task>> {
+    const body: Record<string, unknown> = {
+      projectId: payload.projectId,
+      title: payload.title,
+      status: payload.status ?? "BACKLOG",
+      priority: payload.priority ?? "MEDIUM",
+    };
+    if (payload.description) body.description = payload.description;
+    if (payload.assigneeId) body.assigneeId = payload.assigneeId;
+    if (payload.startDate) body.startDate = payload.startDate;
+    if (payload.dueDate) body.dueDate = payload.dueDate;
+    if (payload.position !== undefined) body.position = payload.position;
+
     return apiClient<ApiResponse<Task>>("/tasks", {
       method: "POST",
-      body: payload,
+      body,
     });
   },
 
@@ -64,9 +90,18 @@ export const tasksApi = {
     taskId: string,
     payload: UpdateTaskPayload,
   ): Promise<ApiResponse<Task>> {
+    const body: Record<string, unknown> = {};
+    if (payload.title !== undefined) body.title = payload.title;
+    if (payload.description !== undefined) body.description = payload.description;
+    if (payload.status !== undefined) body.status = payload.status;
+    if (payload.priority !== undefined) body.priority = payload.priority;
+    if (payload.assigneeId !== undefined) body.assigneeId = payload.assigneeId;
+    if (payload.startDate !== undefined) body.startDate = payload.startDate;
+    if (payload.dueDate !== undefined) body.dueDate = payload.dueDate;
+
     return apiClient<ApiResponse<Task>>(`/tasks/${taskId}`, {
       method: "PATCH",
-      body: payload,
+      body,
     });
   },
 
@@ -76,7 +111,10 @@ export const tasksApi = {
   ): Promise<ApiResponse<Task>> {
     return apiClient<ApiResponse<Task>>(`/tasks/${taskId}/move`, {
       method: "PATCH",
-      body: payload,
+      body: {
+        status: payload.status,
+        position: payload.position,
+      },
     });
   },
 
@@ -84,9 +122,9 @@ export const tasksApi = {
     taskId: string,
     payload: AssignTaskPayload,
   ): Promise<ApiResponse<Task>> {
-    return apiClient<ApiResponse<Task>>(`/tasks/${taskId}/assignee`, {
+    return apiClient<ApiResponse<Task>>(`/tasks/${taskId}`, {
       method: "PATCH",
-      body: payload,
+      body: { assigneeId: payload.assigneeId },
     });
   },
 
@@ -96,44 +134,67 @@ export const tasksApi = {
     });
   },
 
-  getSubTasks(taskId: string): Promise<ApiResponse<SubTask[]>> {
-    return apiClient<ApiResponse<SubTask[]>>(`/tasks/${taskId}/subtasks`, {
+  async getSubTasks(taskId: string): Promise<ApiResponse<SubTask[]>> {
+    const res = await apiClient<ApiResponse<Task>>(`/tasks/${taskId}`, {
       method: "GET",
     });
+    return {
+      success: res.success,
+      message: res.message,
+      data: res.data?.subtasks ?? [],
+    };
   },
 
   createSubTask(
     taskId: string,
     payload: CreateSubTaskPayload,
   ): Promise<ApiResponse<SubTask>> {
+    const body: Record<string, unknown> = { title: payload.title };
+    if (payload.description) body.description = payload.description;
+    if (payload.assigneeId) body.assigneeId = payload.assigneeId;
+    if (payload.position !== undefined) body.position = payload.position;
+
     return apiClient<ApiResponse<SubTask>>(`/tasks/${taskId}/subtasks`, {
       method: "POST",
-      body: payload,
+      body,
     });
   },
 
   updateSubTask(
+    taskId: string,
     subtaskId: string,
     payload: UpdateSubTaskPayload,
   ): Promise<ApiResponse<SubTask>> {
-    return apiClient<ApiResponse<SubTask>>(`/tasks/subtasks/${subtaskId}`, {
-      method: "PATCH",
-      body: payload,
-    });
+    return apiClient<ApiResponse<SubTask>>(
+      `/tasks/${taskId}/subtasks/${subtaskId}`,
+      {
+        method: "PATCH",
+        body: payload,
+      },
+    );
   },
 
-  toggleSubTask(subtaskId: string): Promise<ApiResponse<SubTask>> {
+  toggleSubTask(
+    taskId: string,
+    subtaskId: string,
+  ): Promise<ApiResponse<SubTask>> {
     return apiClient<ApiResponse<SubTask>>(
-      `/tasks/subtasks/${subtaskId}/toggle`,
+      `/tasks/${taskId}/subtasks/${subtaskId}/toggle`,
       {
         method: "PATCH",
       },
     );
   },
 
-  deleteSubTask(subtaskId: string): Promise<ApiResponse<SubTask>> {
-    return apiClient<ApiResponse<SubTask>>(`/tasks/subtasks/${subtaskId}`, {
-      method: "DELETE",
-    });
+  deleteSubTask(
+    taskId: string,
+    subtaskId: string,
+  ): Promise<ApiResponse<SubTask>> {
+    return apiClient<ApiResponse<SubTask>>(
+      `/tasks/${taskId}/subtasks/${subtaskId}`,
+      {
+        method: "DELETE",
+      },
+    );
   },
 };

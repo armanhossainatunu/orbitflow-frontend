@@ -11,7 +11,7 @@ import {
 } from "@ant-design/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import type { MenuProps } from "antd";
-import { Badge, Button, Dropdown, Popover, Space } from "antd";
+import { Button, Dropdown, Popover } from "antd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
@@ -31,21 +31,6 @@ import {
   useAppSelector,
 } from "@/store";
 import { orbitflowRadius, orbitflowSpacing, orbitflowTypography } from "@/theme/tokens";
-
-const DEMO_NOTIFICATIONS = [
-  {
-    id: "n1",
-    title: "Checkout Prototype v2 needs review",
-    time: "12m ago",
-    status: "CHANGES_REQUESTED" as const,
-  },
-  {
-    id: "n2",
-    title: "Brand Architecture approved by Acme",
-    time: "1h ago",
-    status: "APPROVED" as const,
-  },
-] as const;
 
 interface AppHeaderProps {
   breadcrumbLabel?: string;
@@ -189,53 +174,19 @@ export function AppHeader({
           View all
         </Link>
       </div>
-      <Space
-        orientation="vertical"
-        size={orbitflowSpacing.gutterXs}
-        style={{ width: "100%" }}
+      <div
+        style={{
+          padding: orbitflowSpacing.gutterSm,
+          borderRadius: orbitflowRadius.sm,
+          backgroundColor: "var(--of-surface)",
+          border: "1px solid var(--of-border)",
+          fontSize: orbitflowTypography.scale.bodyMd.fontSize,
+          color: "var(--of-on-surface-muted)",
+          textAlign: "center",
+        }}
       >
-        {DEMO_NOTIFICATIONS.map((item) => (
-          <div
-            key={item.id}
-            style={{
-              padding: orbitflowSpacing.gutterSm,
-              borderRadius: orbitflowRadius.sm,
-              backgroundColor: "var(--of-surface)",
-              border: "1px solid var(--of-border)",
-              display: "flex",
-              flexDirection: "column",
-              gap: 4,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: orbitflowSpacing.gutterXs,
-              }}
-            >
-              <StatusBadge status={item.status} />
-              <span
-                style={{
-                  fontSize: orbitflowTypography.scale.labelSm.fontSize,
-                  color: "var(--of-on-surface-muted)",
-                }}
-              >
-                {item.time}
-              </span>
-            </div>
-            <span
-              style={{
-                fontSize: orbitflowTypography.scale.bodyMd.fontSize,
-                color: "var(--of-on-surface)",
-              }}
-            >
-              {item.title}
-            </span>
-          </div>
-        ))}
-      </Space>
+        Open Notifications Center to view recent updates.
+      </div>
     </div>
   );
 
@@ -364,19 +315,17 @@ export function AppHeader({
           trigger="click"
           placement="bottomRight"
         >
-          <Badge dot color="var(--of-primary)" offset={[-6, 6]}>
-            <Button
-              type="default"
-              aria-label="Notifications"
-              icon={<BellOutlined />}
-              style={{
-                borderRadius: orbitflowRadius.sm,
-                borderColor: "var(--of-border)",
-                backgroundColor: "var(--of-surface-card)",
-                color: "var(--of-on-surface-secondary)",
-              }}
-            />
-          </Badge>
+          <Button
+            type="default"
+            aria-label="Notifications"
+            icon={<BellOutlined />}
+            style={{
+              borderRadius: orbitflowRadius.sm,
+              borderColor: "var(--of-border)",
+              backgroundColor: "var(--of-surface-card)",
+              color: "var(--of-on-surface-secondary)",
+            }}
+          />
         </Popover>
 
         <ThemeToggle />
