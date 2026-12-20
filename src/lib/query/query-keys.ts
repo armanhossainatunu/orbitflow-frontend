@@ -73,4 +73,13 @@ export const queryKeys = {
     unreadCount: () =>
       [...queryKeys.notifications.all, "unread-count"] as const,
   },
+  analytics: {
+    all: ["analytics"] as const,
+    overview: (orgId: string | null, filters?: QueryFilters) =>
+      [...queryKeys.analytics.all, "overview", orgId ?? "none", filters ?? {}] as const,
+    workload: (orgId: string | null, filters?: QueryFilters) =>
+      [...queryKeys.analytics.all, "workload", orgId ?? "none", filters ?? {}] as const,
+    approvalTime: (orgId: string | null, filters?: QueryFilters) =>
+      [...queryKeys.analytics.all, "approval-time", orgId ?? "none", filters ?? {}] as const,
+  },
 } as const;

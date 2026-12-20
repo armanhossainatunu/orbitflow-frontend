@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { App } from "antd";
 import { useEffect, useRef } from "react";
 import { queryKeys } from "@/lib/query/query-keys";
 import { getOrbitSocket } from "@/lib/socket";
@@ -12,6 +13,7 @@ import {
 } from "@/store";
 
 export function OrbitSocketProvider() {
+  const { message } = App.useApp();
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
   const activeOrgId = useAppSelector(selectActiveOrgId);
@@ -20,11 +22,14 @@ export function OrbitSocketProvider() {
   useEffect(() => {
     const socket = getOrbitSocket();
 
-    const handleNotification = () => {
+    const handleNotification = (payload?: { title?: string }) => {
       dispatch(incrementUnreadCount(1));
       void queryClient.invalidateQueries({
         queryKey: queryKeys.notifications.all,
       });
+      if (payload?.title) {
+        message.info(payload.title);
+      }
     };
 
     const handleTaskEvent = () => {
@@ -65,7 +70,7 @@ export function OrbitSocketProvider() {
       socket.off("comment:created", handleCommentEvent);
       socket.disconnect();
     };
-  }, [dispatch, queryClient]);
+  }, [dispatch, message, queryClient]);
 
   useEffect(() => {
     const socket = getOrbitSocket();
