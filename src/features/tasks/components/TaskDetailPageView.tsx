@@ -27,6 +27,7 @@ import {
   type TaskStatus,
 } from "../types/tasks.types";
 import { SubTaskChecklist } from "./SubTaskChecklist";
+import { TaskAttachmentsSection } from "./TaskAttachmentsSection";
 import {
   AssigneeAvatar,
   DueDateBadge,
@@ -34,6 +35,8 @@ import {
   TaskPriorityBadge,
   TaskStatusBadge,
 } from "./TaskBadges";
+import { TaskCommentsSection } from "./TaskCommentsSection";
+import { TaskDependenciesSection } from "./TaskDependenciesSection";
 
 const { Text, Paragraph } = Typography;
 
@@ -136,6 +139,10 @@ export function TaskDetailPageView({
           </AppCard>
 
           <SubTaskChecklist taskId={task.id} subtasks={task.subtasks ?? []} />
+
+          <TaskCommentsSection taskId={task.id} projectId={task.projectId} />
+
+          <TaskAttachmentsSection taskId={task.id} />
         </Flex>
 
         <AppCard padding="lg">
@@ -155,7 +162,11 @@ export function TaskDetailPageView({
                 onChange={(nextStatus: TaskStatus) =>
                   void moveTaskMutation.mutateAsync({
                     taskId: task.id,
-                    payload: { status: nextStatus, position: task.position },
+                    payload: {
+                      status: nextStatus,
+                      position: task.position,
+                      version: task.version,
+                    },
                   })
                 }
                 options={TASK_STATUS_COLUMNS.map((col) => ({
@@ -176,7 +187,7 @@ export function TaskDetailPageView({
                 onChange={(nextPriority: TaskPriority) =>
                   void updateTaskMutation.mutateAsync({
                     taskId: task.id,
-                    payload: { priority: nextPriority },
+                    payload: { priority: nextPriority, version: task.version },
                   })
                 }
                 options={TASK_PRIORITIES.map((p) => ({ label: p, value: p }))}
@@ -227,6 +238,8 @@ export function TaskDetailPageView({
                 />
               </Flex>
             </Flex>
+
+            <TaskDependenciesSection task={task} />
           </Space>
         </AppCard>
       </div>

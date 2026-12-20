@@ -74,6 +74,7 @@ export interface SubTask {
   isCompleted: boolean;
   assigneeId: string | null;
   position: number;
+  version?: number;
   createdAt: string;
   updatedAt: string;
   assignee?: TaskUserSummary | null;
@@ -99,6 +100,7 @@ export interface Task {
   dueDate: string | null;
   completedAt: string | null;
   position: number;
+  version?: number;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -173,13 +175,66 @@ export interface UpdateTaskPayload {
   dueDate?: string | null;
   position?: number;
   labelIds?: string[];
+  version?: number;
   expectedUpdatedAt?: string;
 }
 
 export interface MoveTaskPayload {
   status: TaskStatus;
   position: number;
+  version?: number;
   expectedUpdatedAt?: string;
+}
+
+export type CommentVisibility = "INTERNAL" | "CLIENT_VISIBLE";
+
+export interface TaskComment {
+  id: string;
+  organizationId: string;
+  taskId: string | null;
+  projectId: string | null;
+  userId: string;
+  parentId: string | null;
+  content: string;
+  visibility: CommentVisibility;
+  editedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  author: TaskUserSummary;
+}
+
+export interface CreateCommentPayload {
+  taskId: string;
+  parentId?: string;
+  content: string;
+  visibility?: CommentVisibility;
+}
+
+export interface TaskAttachment {
+  id: string;
+  organizationId: string;
+  taskId: string | null;
+  commentId: string | null;
+  uploadedBy: string;
+  fileName: string;
+  fileUrl: string;
+  publicId: string | null;
+  mimeType: string;
+  size: number | null;
+  createdAt: string;
+  uploader: TaskUserSummary;
+}
+
+export interface AddTaskDependencyPayload {
+  dependsOnTaskId: string;
+  dependencyType?: DependencyType;
+}
+
+export interface ProjectMemberOption {
+  id: string;
+  userId: string;
+  role: string;
+  user: TaskUserSummary;
 }
 
 export interface AssignTaskPayload {

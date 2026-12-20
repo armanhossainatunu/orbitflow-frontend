@@ -44,6 +44,10 @@ export const queryKeys = {
       [...queryKeys.tasks.lists(), filters ?? {}] as const,
     details: () => [...queryKeys.tasks.all, "detail"] as const,
     detail: (taskId: string) => [...queryKeys.tasks.details(), taskId] as const,
+    comments: (taskId: string) =>
+      [...queryKeys.tasks.detail(taskId), "comments"] as const,
+    attachments: (taskId: string) =>
+      [...queryKeys.tasks.detail(taskId), "attachments"] as const,
   },
   deliverables: {
     all: ["deliverables"] as const,
