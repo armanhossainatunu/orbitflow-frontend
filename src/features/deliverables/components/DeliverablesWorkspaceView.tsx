@@ -51,8 +51,10 @@ function formatDate(iso: string): string {
 
 export function DeliverablesWorkspaceView({
   initialSelectedId,
+  projectId,
 }: {
   initialSelectedId?: string;
+  projectId?: string;
 }) {
   const activeOrgId = useAppSelector(selectActiveOrgId);
   const orgsQuery = useMyOrganizationsQuery();
@@ -77,6 +79,7 @@ export function DeliverablesWorkspaceView({
   const [changesOpen, setChangesOpen] = useState(false);
 
   const deliverablesQuery = useDeliverablesQuery({
+    projectId,
     status: statusFilter,
     limit: 50,
   });
@@ -577,6 +580,7 @@ export function DeliverablesWorkspaceView({
       <SubmitDeliverableModal
         open={submitOpen}
         onClose={() => setSubmitOpen(false)}
+        defaultProjectId={projectId}
       />
 
       {selectedDeliverable && (
