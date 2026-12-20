@@ -14,6 +14,13 @@ import {
   PageHeader,
   StatusBadge,
 } from "@/components/ui";
+import { AnalyticsChartsSection } from "@/features/analytics/components/AnalyticsChartsSection";
+import {
+  useAnalyticsApprovalTime,
+  useAnalyticsOverview,
+  useAnalyticsWorkload,
+} from "@/features/analytics/hooks/use-analytics";
+import type { AnalyticsRange } from "@/features/analytics/types/analytics.types";
 import {
   getStoredOrgId,
   persistActiveOrgId,
@@ -31,6 +38,7 @@ export function CommandDashboard() {
   const dispatch = useAppDispatch();
   const reduxOrgId = useAppSelector(selectActiveOrgId);
   const [createWorkspaceOpen, setCreateWorkspaceOpen] = useState(false);
+  const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>("30d");
 
   const orgsQuery = useMyOrganizationsQuery();
   const orgs = orgsQuery.data ?? [];
@@ -54,6 +62,17 @@ export function CommandDashboard() {
     Boolean(resolvedOrgId),
   );
   const workspaces = workspacesQuery.data ?? [];
+
+  const overviewQuery = useAnalyticsOverview(resolvedOrgId, {
+    range: analyticsRange,
+  });
+  const workloadQuery = useAnalyticsWorkload(resolvedOrgId, {
+    range: analyticsRange,
+  });
+  const approvalQuery = useAnalyticsApprovalTime(resolvedOrgId, {
+    range: analyticsRange,
+  });
+  const kpis = overviewQuery.data?.kpis;
 
   const stats = useMemo(() => {
     const clientWorkspaces = workspaces.filter((w) => w.type === "CLIENT");
@@ -173,30 +192,44 @@ export function CommandDashboard() {
         }}
       >
         <KpiCard
-          label="Active Workspaces"
-          value={stats.totalWorkspaces}
-          trend="Organization"
+          label="Active Projects"
+          value={kpis?.activeProjects ?? stats.totalProjects}
+          trend={`${kpis?.totalProjects ?? stats.totalProjects} total`}
           trendTone="neutral"
         />
         <KpiCard
-          label="Client Portals"
-          value={stats.clientCount}
-          trend="CLIENT"
+          label="Completed Tasks"
+          value={kpis?.completedTasks ?? 0}
+          trend={`${kpis?.averageCompletionRate ?? 0}% completion`}
           trendTone="positive"
         />
         <KpiCard
-          label="Internal Spaces"
-          value={stats.internalCount}
-          trend="INTERNAL"
-          trendTone="neutral"
+          label="Overdue Tasks"
+          value={kpis?.overdueTasks ?? 0}
+          trend={`${kpis?.totalTasks ?? 0} total tasks`}
+          trendTone={(kpis?.overdueTasks ?? 0) > 0 ? "error" : "neutral"}
         />
         <KpiCard
-          label="Total Projects"
-          value={stats.totalProjects}
-          trend="Across workspaces"
+          label="Pending Deliverables"
+          value={kpis?.pendingDeliverables ?? 0}
+          trend={`${stats.totalWorkspaces} workspaces`}
           trendTone="neutral"
         />
       </div>
+
+      <AnalyticsChartsSection
+        range={analyticsRange}
+        onRangeChange={setAnalyticsRange}
+        overview={overviewQuery.data}
+        overviewLoading={overviewQuery.isLoading}
+        overviewError={overviewQuery.error}
+        workload={workloadQuery.data ?? []}
+        workloadLoading={workloadQuery.isLoading}
+        workloadError={workloadQuery.error}
+        approvalTime={approvalQuery.data}
+        approvalLoading={approvalQuery.isLoading}
+        approvalError={approvalQuery.error}
+      />
 
       <div className="of-grid-2">
         <AppCard padding="lg" style={{ padding: 0, overflow: "hidden" }}>

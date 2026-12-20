@@ -1,13 +1,20 @@
 import { apiClient } from "@/lib/api/client";
 import type { ApiResponse } from "@/types/api";
 import type {
+  AddTaskDependencyPayload,
   AssignTaskPayload,
+  CommentVisibility,
+  CreateCommentPayload,
   CreateSubTaskPayload,
   CreateTaskPayload,
   DeleteTaskResult,
   MoveTaskPayload,
+  ProjectMemberOption,
   SubTask,
   Task,
+  TaskAttachment,
+  TaskComment,
+  TaskDependencyItem,
   TaskListFilters,
   TaskListResponse,
   UpdateSubTaskPayload,
@@ -98,6 +105,7 @@ export const tasksApi = {
     if (payload.assigneeId !== undefined) body.assigneeId = payload.assigneeId;
     if (payload.startDate !== undefined) body.startDate = payload.startDate;
     if (payload.dueDate !== undefined) body.dueDate = payload.dueDate;
+    if (payload.version !== undefined) body.version = payload.version;
 
     return apiClient<ApiResponse<Task>>(`/tasks/${taskId}`, {
       method: "PATCH",
@@ -114,6 +122,7 @@ export const tasksApi = {
       body: {
         status: payload.status,
         position: payload.position,
+        ...(payload.version !== undefined && { version: payload.version }),
       },
     });
   },
@@ -194,6 +203,123 @@ export const tasksApi = {
       `/tasks/${taskId}/subtasks/${subtaskId}`,
       {
         method: "DELETE",
+      },
+    );
+  },
+
+  getTaskComments(
+    taskId: string,
+    page = 1,
+    limit = 50,
+  ): Promise<ApiResponse<TaskComment[]>> {
+    return apiClient<ApiResponse<TaskComment[]>>("/comments", {
+      method: "GET",
+      query: { taskId, page, limit },
+    });
+  },
+
+  createComment(
+    payload: CreateCommentPayload,
+  ): Promise<ApiResponse<TaskComment>> {
+    return apiClient<ApiResponse<TaskComment>>("/comments", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  updateComment(
+    commentId: string,
+    content: string,
+  ): Promise<ApiResponse<TaskComment>> {
+    return apiClient<ApiResponse<TaskComment>>(`/comments/${commentId}`, {
+      method: "PATCH",
+      body: { content },
+    });
+  },
+
+  toggleCommentVisibility(
+    commentId: string,
+    visibility: CommentVisibility,
+  ): Promise<ApiResponse<TaskComment>> {
+    return apiClient<ApiResponse<TaskComment>>(
+      `/comments/${commentId}/visibility`,
+      {
+        method: "PATCH",
+        body: { visibility },
+      },
+    );
+  },
+
+  deleteComment(commentId: string): Promise<ApiResponse<{ id: string }>> {
+    return apiClient<ApiResponse<{ id: string }>>(`/comments/${commentId}`, {
+      method: "DELETE",
+    });
+  },
+
+  getTaskAttachments(
+    taskId: string,
+    page = 1,
+    limit = 50,
+  ): Promise<ApiResponse<TaskAttachment[]>> {
+    return apiClient<ApiResponse<TaskAttachment[]>>("/attachments", {
+      method: "GET",
+      query: { taskId, page, limit },
+    });
+  },
+
+  uploadTaskAttachment(
+    taskId: string,
+    file: File,
+  ): Promise<ApiResponse<TaskAttachment>> {
+    const formData = new FormData();
+    formData.append("taskId", taskId);
+    formData.append("file", file);
+    return apiClient<ApiResponse<TaskAttachment>>("/attachments", {
+      method: "POST",
+      body: formData,
+    });
+  },
+
+  deleteAttachment(attachmentId: string): Promise<ApiResponse<{ id: string }>> {
+    return apiClient<ApiResponse<{ id: string }>>(
+      `/attachments/${attachmentId}`,
+      {
+        method: "DELETE",
+      },
+    );
+  },
+
+  addTaskDependency(
+    taskId: string,
+    payload: AddTaskDependencyPayload,
+  ): Promise<ApiResponse<TaskDependencyItem>> {
+    return apiClient<ApiResponse<TaskDependencyItem>>(
+      `/tasks/${taskId}/dependencies`,
+      {
+        method: "POST",
+        body: payload,
+      },
+    );
+  },
+
+  removeTaskDependency(
+    dependencyId: string,
+  ): Promise<ApiResponse<{ id: string }>> {
+    return apiClient<ApiResponse<{ id: string }>>(
+      `/dependencies/${dependencyId}`,
+      {
+        method: "DELETE",
+      },
+    );
+  },
+
+  getProjectMembers(
+    projectId: string,
+  ): Promise<ApiResponse<ProjectMemberOption[]>> {
+    return apiClient<ApiResponse<ProjectMemberOption[]>>(
+      `/projects/${projectId}/members`,
+      {
+        method: "GET",
       },
     );
   },
