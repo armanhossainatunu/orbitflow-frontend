@@ -1,5 +1,3 @@
-import { orbitflowColors } from "@/theme/tokens";
-
 export const TASK_STATUSES = [
   "BACKLOG",
   "TODO",
@@ -221,44 +219,44 @@ export const TASK_STATUS_COLUMNS: readonly TaskStatusColumnConfig[] = [
   {
     status: "BACKLOG",
     label: "Backlog",
-    dotColor: orbitflowColors.light.onSurfaceMuted,
-    badgeBg: orbitflowColors.light.borderSubtle,
-    badgeText: orbitflowColors.light.onSurfaceSecondary,
+    dotColor: "var(--of-on-surface-muted)",
+    badgeBg: "var(--of-border-subtle)",
+    badgeText: "var(--of-on-surface-secondary)",
   },
   {
     status: "TODO",
     label: "To Do",
-    dotColor: orbitflowColors.light.onSurfaceSecondary,
-    badgeBg: orbitflowColors.light.borderSubtle,
-    badgeText: orbitflowColors.light.onSurface,
+    dotColor: "var(--of-on-surface-secondary)",
+    badgeBg: "var(--of-border-subtle)",
+    badgeText: "var(--of-on-surface)",
   },
   {
     status: "IN_PROGRESS",
     label: "In Progress",
-    dotColor: orbitflowColors.light.primary,
-    badgeBg: orbitflowColors.light.internalContainer,
-    badgeText: orbitflowColors.light.onInternalContainer,
+    dotColor: "var(--of-primary)",
+    badgeBg: "var(--of-internal-bg)",
+    badgeText: "var(--of-internal-fg)",
   },
   {
     status: "INTERNAL_REVIEW",
     label: "Internal Review",
-    dotColor: orbitflowColors.light.onClientAltContainer,
-    badgeBg: orbitflowColors.light.clientAltContainer,
-    badgeText: orbitflowColors.light.onClientAltContainer,
+    dotColor: "var(--of-client-alt-fg)",
+    badgeBg: "var(--of-client-alt-bg)",
+    badgeText: "var(--of-client-alt-fg)",
   },
   {
     status: "CLIENT_REVIEW",
     label: "Client Review",
-    dotColor: orbitflowColors.light.onWarningContainer,
-    badgeBg: orbitflowColors.light.warningContainer,
-    badgeText: orbitflowColors.light.onWarningContainer,
+    dotColor: "var(--of-warning-fg)",
+    badgeBg: "var(--of-warning-bg)",
+    badgeText: "var(--of-warning-fg)",
   },
   {
     status: "DONE",
     label: "Done",
-    dotColor: orbitflowColors.light.onClientContainer,
-    badgeBg: orbitflowColors.light.clientContainer,
-    badgeText: orbitflowColors.light.onClientContainer,
+    dotColor: "var(--of-client-fg)",
+    badgeBg: "var(--of-client-bg)",
+    badgeText: "var(--of-client-fg)",
   },
 ] as const;
 
@@ -268,22 +266,22 @@ export const TASK_PRIORITY_CONFIG: Record<
 > = {
   LOW: {
     label: "LOW",
-    bg: orbitflowColors.light.borderSubtle,
-    text: orbitflowColors.light.onSurfaceSecondary,
+    bg: "var(--of-border-subtle)",
+    text: "var(--of-on-surface-secondary)",
   },
   MEDIUM: {
     label: "MEDIUM",
-    bg: orbitflowColors.light.internalContainer,
-    text: orbitflowColors.light.onInternalContainer,
+    bg: "var(--of-internal-bg)",
+    text: "var(--of-internal-fg)",
   },
   HIGH: {
     label: "HIGH",
-    bg: orbitflowColors.light.warningContainer,
-    text: orbitflowColors.light.onWarningContainer,
+    bg: "var(--of-warning-bg)",
+    text: "var(--of-warning-fg)",
   },
   URGENT: {
     label: "URGENT",
-    bg: orbitflowColors.light.errorContainer,
-    text: orbitflowColors.light.onErrorContainer,
+    bg: "var(--of-error-bg)",
+    text: "var(--of-error-fg)",
   },
 };
