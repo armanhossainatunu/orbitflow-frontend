@@ -5,7 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { App, ConfigProvider } from "antd";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { configureApiAuth } from "@/lib/api/client";
 import { getAntdTheme } from "@/theme/antd-theme";
 import type { OrbitflowColorMode } from "@/theme/tokens";
 
@@ -18,6 +19,16 @@ export function AppProviders({
   children,
   colorMode = "light",
 }: AppProvidersProps) {
+  useEffect(() => {
+    configureApiAuth({
+      onUnauthorized: () => {
+        if (window.location.pathname !== "/login") {
+          window.location.replace("/login");
+        }
+      },
+    });
+  }, []);
+
   const [queryClient] = useState(
     () =>
       new QueryClient({

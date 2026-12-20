@@ -61,8 +61,25 @@ export function parseApiError(error: unknown): ApiClientError {
   if (error instanceof FetchError) {
     const status = error.statusCode ?? 500;
     const data = error.data as ApiErrorPayload | undefined;
-    const message = data?.message ?? error.message ?? "Request failed";
-    return new ApiClientError(message, status, data);
+    const message =
+      data?.error?.message ??
+      data?.message ??
+      error.message ??
+      "Request failed";
+    const errors =
+      data?.errors ??
+      data?.error?.details?.map((detail) => ({
+        field: detail.field,
+        message: detail.message ?? detail.issue ?? "Invalid value",
+      }));
+    const payload = data
+      ? {
+          success: false,
+          message,
+          errors,
+        }
+      : undefined;
+    return new ApiClientError(message, status, payload);
   }
 
   if (error instanceof Error) {
@@ -105,16 +122,27 @@ async function refreshAccessToken(): Promise<string | null> {
 const rawClient = ofetch.create({
   baseURL: API_BASE_URL,
   credentials: "include",
-  onRequest({ options }) {
+  onRequest({ request, options }) {
     const headers = new Headers(options.headers);
     const token = authHandlers.getAccessToken();
     const orgId = authHandlers.getOrganizationId();
+    const requestUrl = new URL(
+      request instanceof Request ? request.url : String(request),
+      API_BASE_URL,
+    );
+    const isOrganizationIndependentRequest =
+      /\/auth\/[^/]+$/.test(requestUrl.pathname) ||
+      requestUrl.pathname.endsWith("/organizations/my");
 
     if (token && !headers.has("Authorization")) {
       headers.set("Authorization", `Bearer ${token}`);
     }
 
-    if (orgId && !headers.has("x-organization-id")) {
+    if (
+      orgId &&
+      !isOrganizationIndependentRequest &&
+      !headers.has("x-organization-id")
+    ) {
       headers.set("x-organization-id", orgId);
     }
 

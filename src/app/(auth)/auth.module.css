@@ -1,0 +1,55 @@
+.authPage {
+  min-height: 100vh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 24px;
+  padding: 32px 20px;
+  background: var(--of-surface, var(--background));
+  color: var(--of-text, currentColor);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brandMark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--of-primary, var(--primary));
+}
+
+.brandMark span {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--of-on-primary, var(--primary-foreground));
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+
+.brand strong,
+.brand small {
+  display: block;
+}
+
+.brand small {
+  color: var(--of-secondary, currentColor);
+}
+
+.authCard {
+  width: min(440px, 100%);
+  padding: 32px;
+  border: 1px solid var(--of-border, var(--border));
+  border-radius: 12px;
+  background: var(--of-card, var(--card));
+}
+
+.cardContent {
+  margin-top: 24px;
+}
