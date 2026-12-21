@@ -1,13 +1,48 @@
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --of-primary: #4f46e5;
+  --of-on-primary: #ffffff;
+  --of-primary-hover: #4338ca;
+  --of-surface: #f8fafc;
+  --of-on-surface: #0f172a;
+  --of-surface-card: #ffffff;
+  --of-on-surface-secondary: #475569;
+  --of-on-surface-muted: #64748b;
+  --of-border: #e2e8f0;
+  --of-border-subtle: #f1f5f9;
+  --of-internal-bg: #eef2ff;
+  --of-internal-fg: #3730a3;
+  --of-client-bg: #ecfdf5;
+  --of-client-fg: #047857;
+  --of-client-alt-bg: #f5f3ff;
+  --of-client-alt-fg: #6d28d9;
+  --of-warning-bg: #fffbeb;
+  --of-warning-fg: #b45309;
+  --of-error-bg: #fef2f2;
+  --of-error-fg: #b91c1c;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b1120;
-    --foreground: #f8fafc;
-  }
+[data-theme="dark"] {
+  --of-primary: #8582ff;
+  --of-on-primary: #0f0069;
+  --of-primary-hover: #a4a1ff;
+  --of-surface: #0b1120;
+  --of-on-surface: #f8fafc;
+  --of-surface-card: #111827;
+  --of-on-surface-secondary: #cbd5e1;
+  --of-on-surface-muted: #94a3b8;
+  --of-border: #1e293b;
+  --of-border-subtle: #1e293b;
+  --of-internal-bg: #1e1b4b;
+  --of-internal-fg: #e0e7ff;
+  --of-client-bg: #022c22;
+  --of-client-fg: #6ee7b7;
+  --of-client-alt-bg: #2e1065;
+  --of-client-alt-fg: #ddd6fe;
+  --of-warning-bg: #451a03;
+  --of-warning-fg: #fcd34d;
+  --of-error-bg: #450a0a;
+  --of-error-fg: #fca5a5;
+  color-scheme: dark;
 }
 
 html {
@@ -24,8 +59,8 @@ body {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
+  color: var(--of-on-surface);
+  background: var(--of-surface);
   font-family: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -43,8 +78,52 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+.of-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.of-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.of-nav-desktop {
+  display: flex;
+}
+
+.of-nav-mobile-trigger {
+  display: none;
+}
+
+.of-app-sidebar-desktop {
+  display: flex;
+}
+
+.of-app-mobile-only {
+  display: none;
+}
+
+.of-search-trigger {
+  display: inline-flex;
+}
+
+@media (max-width: 768px) {
+  .of-grid-3,
+  .of-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .of-nav-desktop,
+  .of-app-sidebar-desktop,
+  .of-search-trigger {
+    display: none;
+  }
+
+  .of-nav-mobile-trigger,
+  .of-app-mobile-only {
+    display: inline-flex;
   }
 }
